@@ -13,7 +13,7 @@
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
-    <ProjectGuid>{62c22072-a27d-4416-b8dc-b42c8b5fc962}</ProjectGuid>
+    <ProjectGuid>{F22EB08C-44C9-B748-5BB0-D8F919710899}</ProjectGuid>
     <RootNamespace>Team4567SEP</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
