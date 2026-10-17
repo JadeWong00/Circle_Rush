@@ -109,12 +109,14 @@ xcopy "$(SolutionDir)Extern\CProcessing\lib\x64\fmod.dll" "$(OutDir)" /s /r /y /
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\GameFiles\game.c" />
+    <ClCompile Include="..\GameFiles\levels.c" />
     <ClCompile Include="..\GameFiles\main.c" />
     <ClCompile Include="..\GameFiles\mainMenu.c" />
     <ClCompile Include="..\GameFiles\utils.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\GameFiles\game.h" />
+    <ClInclude Include="..\GameFiles\levels.h" />
     <ClInclude Include="..\GameFiles\mainMenu.h" />
     <ClInclude Include="..\GameFiles\utils.h" />
   </ItemGroup>
