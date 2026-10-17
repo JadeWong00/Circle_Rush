@@ -15,14 +15,14 @@
 #include <math.h>
 #include <stdlib.h>
 
-static Player player;
-static CP_Font gameFont;
-static float spawnTimer;
+Player player;
+CP_Font gameFont;
+float spawnTimer;
 #define MAX_CIRCLES 10
 
-static CircleTarget circles[MAX_CIRCLES];
+CircleTarget circles[MAX_CIRCLES];
 
-static int CreateRandomCircle(CircleType type)
+int CreateRandomCircle(CircleType type)
 {
     for (int i = 0; i < MAX_CIRCLES; i++)
     {
@@ -62,9 +62,51 @@ static int CreateRandomCircle(CircleType type)
 }
 
 
+static void DrawHUD(void)
+{
+    char text[64];
+
+    CP_Font_Set(gameFont);
+    CP_Settings_TextSize(36.0f);
+    CP_Settings_TextAlignment(
+        CP_TEXT_ALIGN_H_LEFT,
+        CP_TEXT_ALIGN_V_TOP
+    );
+
+    CP_Settings_NoStroke();
+    CP_Settings_Fill(
+        CP_Color_Create(5, 12, 22, 255)
+    );
+
+    snprintf(
+        text,
+        sizeof(text),
+        "Time: %d",
+        (int)ceilf(player.timeRemaining)
+    );
+    CP_Font_DrawText(text, 20.0f, 20.0f);
+
+    snprintf(
+        text,
+        sizeof(text),
+        "Points: %d",
+        player.points
+    );
+    CP_Font_DrawText(text, 20.0f, 65.0f);
+
+    snprintf(
+        text,
+        sizeof(text),
+        "Hearts: %d",
+        player.hearts
+    );
+    CP_Font_DrawText(text, 20.0f, 110.0f);
+}
+
+
 void Game_Init(void)
 {
-    gameFont = CP_Font_Load("Assets/Exo2-Regular.ttf");
+    gameFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
     CP_Font_Set(gameFont);
 
     player.points = 0;
@@ -87,7 +129,11 @@ void Game_Update(void)
 
     CP_Graphics_ClearBackground(backgroundColor);
     player.timeRemaining -= CP_System_GetDt();
-    
+
+    if (player.timeRemaining < 0.0f)
+    {
+        player.timeRemaining = 0.0f;
+    }
     spawnTimer -= CP_System_GetDt();
 
     if (spawnTimer <= 0.0f)
@@ -109,9 +155,23 @@ void Game_Update(void)
             );
         }
     }
+    if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
+    {
+        int clickedIndex = FindClickedCircle(
+            circles,
+            MAX_CIRCLES,
+            CP_Input_GetMouseX(),
+            CP_Input_GetMouseY()
+        );
 
+        if (clickedIndex != -1)
+        {
+            player.points += circles[clickedIndex].pointValue;
+            circles[clickedIndex].isActive = 0;
+        }
+    }
 
-
+    DrawHUD();
 }
 
 void Game_Exit(void) {

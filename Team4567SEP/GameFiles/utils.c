@@ -10,6 +10,8 @@
 
 #include <math.h>
 #include "cprocessing.h"
+#include "utils.h"
+#include "game.h"
 
 int IsAreaClicked(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y)
 {
@@ -23,4 +25,38 @@ int IsAreaClicked(float area_center_x, float area_center_y, float area_width, fl
 		return 1;
 	}
 	return 0;
+}
+ int FindClickedCircle(
+    CircleTarget circleArray[],
+    int arraySize,
+    float mouseX,
+    float mouseY
+)
+{
+    for (int i = 0; i < arraySize; i++)
+    {
+        if (circleArray[i].isActive)
+        {
+            float differenceX =
+                mouseX - circleArray[i].positionX;
+
+            float differenceY =
+                mouseY - circleArray[i].positionY;
+
+            float distanceSquared =
+                differenceX * differenceX +
+                differenceY * differenceY;
+
+            float radiusSquared =
+                circleArray[i].radius *
+                circleArray[i].radius;
+
+            if (distanceSquared <= radiusSquared)
+            {
+                return i;
+            }
+        }
+    }
+
+    return -1;
 }
