@@ -8,3 +8,7 @@
 // Copyright © 2026 DigiPen, All rights reserved.
 //---------------------------------------------------------
 //Decalrations
+
+#include "game.h"
+
+int isCircleClicked();

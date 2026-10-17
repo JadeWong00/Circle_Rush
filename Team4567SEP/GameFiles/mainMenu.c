@@ -17,14 +17,14 @@
 
 void Main_Menu_Init(void)
 {
-
+	
 
 }
 
 void Main_Menu_Update(void)
 {
 
-
+	CP_Engine_SetNextGameState(Game_Init, Game_Update, Game_Exit);
 }
 
 void Main_Menu_Exit(void)
