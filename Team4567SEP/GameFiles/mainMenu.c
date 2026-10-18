@@ -27,6 +27,7 @@
 #define GAME_TITLE "CIRCLE RUSH" 
 
 CP_Font myFont;
+CP_Image curDefault;
 
 // -----------------------------------------------------------------------
 
@@ -56,6 +57,10 @@ void DrawButton(float x, float y, const char* label, CP_Color color, int hovered
 void Main_Menu_Init(void)
 {
 	myFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
+	curDefault = CP_Image_Load("Assets/curDefault.bmp");
+	CP_Settings_ImageMode(CP_POSITION_CORNER);
+	CP_System_ShowCursor(0);
+	
 }
 
 void Main_Menu_Update(void)
@@ -94,6 +99,9 @@ void Main_Menu_Update(void)
 	DrawButton(play_x, play_y, "PLAY", COL_GREEN, play_hover);
 	DrawButton(exit_x, exit_y, "EXIT", COL_RED, exit_hover);
 
+	// --- CURSOR ---
+	DrawCursor(curDefault);
+
 	// --- INPUT HANDLE ---
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
 	{
@@ -111,4 +119,5 @@ void Main_Menu_Update(void)
 void Main_Menu_Exit(void)
 {
 	CP_Font_Free(myFont);
+	CP_Image_Free(curDefault);
 }

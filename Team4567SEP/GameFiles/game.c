@@ -17,6 +17,7 @@
 
 Player player;
 CP_Font gameFont;
+CP_Image crossA, crossB;
 float spawnTimer;
 #define MAX_CIRCLES 10
 
@@ -108,6 +109,9 @@ void Game_Init(void)
 {
     gameFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
     CP_Font_Set(gameFont);
+    CP_Settings_ImageMode(CP_POSITION_CENTER);
+    crossA = CP_Image_Load("Assets/curCrossA.bmp");
+    crossB = CP_Image_Load("Assets/curCrossB.bmp");
 
     player.points = 0;
     player.hearts = 3;
@@ -172,8 +176,11 @@ void Game_Update(void)
     }
 
     DrawHUD();
+    DrawCursor(crossB);
 }
 
 void Game_Exit(void) {
     CP_Font_Free(gameFont);
+    CP_Image_Free(crossA);
+    CP_Image_Free(crossB);
 }
