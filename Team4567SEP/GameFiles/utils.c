@@ -60,3 +60,7 @@ int IsAreaClicked(float area_center_x, float area_center_y, float area_width, fl
 
     return -1;
 }
+
+ void DrawCursor(CP_Image cursor) {
+     CP_Image_Draw(cursor, CP_Input_GetMouseX(), CP_Input_GetMouseY(), CP_Image_GetWidth(cursor) / 2.0, CP_Image_GetHeight(cursor) / 2.0, 255);
+ }
