@@ -7,7 +7,7 @@
 //
 // Copyright © 2026 DigiPen, All rights reserved.
 //---------------------------------------------------------
-//Decalrations
+//Declarations
 
 #ifndef UTILS_H
 #define UTILS_H
@@ -25,4 +25,11 @@ int FindClickedCircle(
 
 // draws cursor image at cursor x,y position at half of image width and height.
 void DrawCursor(CP_Image cursor);
+
+// --- THEME COLOURS ---
+#define COL_BG CP_Color_Create(5, 12, 22, 255)
+#define COL_GREEN CP_Color_Create(124, 224, 63, 255)
+#define COL_RED CP_Color_Create(230, 40, 40, 255)
+#define COL_WHITE CP_Color_Create(255, 255, 255, 255)
+
 #endif

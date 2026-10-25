@@ -13,12 +13,6 @@
 #include "game.h"
 #include "utils.h"
 
-// --- THEME COLOURS ---
-#define COL_BG CP_Color_Create(5, 12, 22, 255)
-#define COL_GREEN CP_Color_Create(124, 224, 63, 255)
-#define COL_RED CP_Color_Create(230, 40, 40, 255)
-#define COL_WHITE CP_Color_Create(255, 255, 255, 255)
-
 // --- BUTTON LAYOUT ---
 #define BUTTON_WIDTH 320.0f
 #define BUTTON_HEIGHT 110.0f

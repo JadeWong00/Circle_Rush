@@ -17,7 +17,7 @@
 
 Player player;
 CP_Font gameFont;
-CP_Image crossA, crossB;
+CP_Image crossA, crossB, circleNormal;
 float spawnTimer;
 #define MAX_CIRCLES 10
 
@@ -29,7 +29,7 @@ int CreateRandomCircle(CircleType type)
     {
         if (circles[i].isActive == 0)
         {
-            float radius = 40.0f;
+            float radius = CP_Image_GetHeight(circleNormal) / 2.0f;
             float windowWidth =
                 (float)CP_System_GetWindowWidth();
             float windowHeight =
@@ -75,9 +75,7 @@ static void DrawHUD(void)
     );
 
     CP_Settings_NoStroke();
-    CP_Settings_Fill(
-        CP_Color_Create(5, 12, 22, 255)
-    );
+    CP_Settings_Fill(COL_WHITE);
 
     snprintf(
         text,
@@ -112,6 +110,7 @@ void Game_Init(void)
     CP_Settings_ImageMode(CP_POSITION_CENTER);
     crossA = CP_Image_Load("Assets/curCrossA.bmp");
     crossB = CP_Image_Load("Assets/curCrossB.bmp");
+    circleNormal = CP_Image_Load("Assets/circleNormal.png");
 
     player.points = 0;
     player.hearts = 3;
@@ -128,10 +127,7 @@ void Game_Init(void)
 
 void Game_Update(void)
 {
-    CP_Color backgroundColor =
-        CP_Color_Create(248, 224, 164, 255);
-
-    CP_Graphics_ClearBackground(backgroundColor);
+    CP_Graphics_ClearBackground(COL_BG);
     player.timeRemaining -= CP_System_GetDt();
 
     if (player.timeRemaining < 0.0f)
@@ -152,14 +148,17 @@ void Game_Update(void)
         {
             CP_Settings_Fill(circles[i].color);
 
-            CP_Graphics_DrawCircle(
+            CP_Image_Draw(
+                circleNormal,
                 circles[i].positionX,
                 circles[i].positionY,
-                circles[i].radius * 2.0f
+                circles[i].radius * 2.0f,
+                circles[i].radius * 2.0f,
+                255
             );
         }
     }
-    if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
+    if (CP_Input_MouseClicked())
     {
         int clickedIndex = FindClickedCircle(
             circles,
@@ -183,4 +182,5 @@ void Game_Exit(void) {
     CP_Font_Free(gameFont);
     CP_Image_Free(crossA);
     CP_Image_Free(crossB);
+    CP_Image_Free(circleNormal);
 }
