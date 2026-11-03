@@ -18,9 +18,10 @@
 
 Player player;
 CP_Font gameFont;
-CP_Image crosshair, circle_normal;
+CP_Image crosshair;
 float spawnTimer;
 #define MAX_CIRCLES 10
+#define CIRCLE_CATEGORY_COUNT 4
 /* Level difficulty settings */
 static float circleScale = 1.5f;
 static float circleMinSpeed = 100.0f;
@@ -32,19 +33,105 @@ static float levelTimeLimit = 60.0f;
 float circleVelX[MAX_CIRCLES];
 float circleVelY[MAX_CIRCLES];
 
+CP_Image crosshair;
+CP_Image circleImages[CIRCLE_CATEGORY_COUNT];
 CircleTarget circles[MAX_CIRCLES];
 
-int CreateRandomCircle(CircleType type)
+/* Circle types */
+static const CircleType penaltyTypes[] = {
+    CIRCLE_LOSE_POINTS,
+    CIRCLE_LOSE_HEART
+};
+
+static const CircleType bonusTypes[] = {
+    CIRCLE_TIME_BUFF,
+    CIRCLE_DOUBLE_POINTS,
+    CIRCLE_EXTRA_HEART
+};
+
+static const CircleType debuffTypes[] = {
+    CIRCLE_DARKNESS,
+    CIRCLE_INVERTED_MOUSE,
+    CIRCLE_COLOR_BLIND
+};
+
+
+static int CheckSuccess(int target, Player* player) {
+    if (player->points >= target) {
+        return 1;
+    }
+    return 0;
+}
+
+static CircleType RandomCircleType(const CircleType types[], size_t count)
+{
+    return types[(size_t)rand() % count];
+}
+
+static int CreateRandomCircle(void)
 {
     for (int i = 0; i < MAX_CIRCLES; i++)
     {
         if (circles[i].isActive == 0)
         {
-            float radius = (CP_Image_GetHeight(circle_normal) / 2.0f) * circleScale;
+            //spawning logic
+            CircleCategory category;
+            int randomNum = rand() % 100;
+
+            if (randomNum < 65)
+            {
+                category = CATEGORY_NORMAL;
+            }
+            else if (randomNum < 80)
+            {
+                category = CATEGORY_PENALTY;
+            }
+            else if (randomNum < 90)
+            {
+                category = CATEGORY_BONUS;
+            }
+            else
+            {
+                category = CATEGORY_DEBUFF;
+            }
+
+
+            CircleType type = CIRCLE_NORMAL;
+
+            switch (category)
+            {
+            case CATEGORY_NORMAL:
+                type = CIRCLE_NORMAL;
+                break;
+
+            case CATEGORY_PENALTY:
+                type = RandomCircleType(
+                    penaltyTypes,
+                    sizeof(penaltyTypes) / sizeof(penaltyTypes[0])
+                );
+                break;
+
+            case CATEGORY_BONUS:
+                type = RandomCircleType(
+                    bonusTypes,
+                    sizeof(bonusTypes) / sizeof(bonusTypes[0])
+                );
+                break;
+
+            case CATEGORY_DEBUFF:
+                type = RandomCircleType(
+                    debuffTypes,
+                    sizeof(debuffTypes) / sizeof(debuffTypes[0])
+                );
+                break;
+            }
+
+            float radius = (CP_Image_GetHeight(circleImages[1]) / 2.0f) * circleScale;
             float windowWidth = (float)CP_System_GetWindowWidth();
             float windowHeight = (float)CP_System_GetWindowHeight();
-
             circles[i].radius = radius;
+            circles[i].type = type;
+            circles[i].category = category;
 
             circles[i].positionX =
                 CP_Random_RangeFloat(
@@ -59,7 +146,6 @@ int CreateRandomCircle(CircleType type)
                 );
 
             circles[i].pointValue = rand() % 100 + 1;
-            circles[i].type = type;
 
             // random direction + random speed
             float angle = CP_Random_RangeFloat(0.0f, 2.0f * 3.14159265f);
@@ -261,12 +347,24 @@ static void DrawHUD(void)
 
 void Game_Init(void)
 {
+    //Circle Assets
+    circleImages[CATEGORY_NORMAL] =
+        CP_Image_Load("Assets/circleNormal.png");
+
+    circleImages[CATEGORY_PENALTY] =
+        CP_Image_Load("Assets/circlePenalty.png");
+
+    circleImages[CATEGORY_BONUS] =
+        CP_Image_Load("Assets/circleBonus.png");
+
+    circleImages[CATEGORY_DEBUFF] =
+        CP_Image_Load("Assets/circleDebuff.png");
+
     CP_System_ShowCursor(0);
     gameFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
     CP_Font_Set(gameFont);
     CP_Settings_ImageMode(CP_POSITION_CENTER);
     crosshair = CP_Image_Load("Assets/crosshair.bmp");
-    circle_normal = CP_Image_Load("Assets/circleNormal.png");
 
     //player.points = 0;
     //player.hearts = 3;
@@ -302,7 +400,7 @@ void Game_Update(void)
 
     if (spawnTimer <= 0.0f)
     {
-        CreateRandomCircle(CIRCLE_NORMAL);
+        CreateRandomCircle();
         spawnTimer = spawnInterval;
     }
 
@@ -313,7 +411,7 @@ void Game_Update(void)
         if (circles[i].isActive)
         {
             CP_Image_Draw(
-                circle_normal,
+                circleImages[circles[i].category],
                 circles[i].positionX,
                 circles[i].positionY,
                 circles[i].radius * 2.0f,
@@ -345,5 +443,8 @@ void Game_Update(void)
 void Game_Exit(void) {
     CP_Font_Free(gameFont);
     CP_Image_Free(crosshair);
-    CP_Image_Free(circle_normal);
+    for (int i = 0; i < 4; i++)
+    {
+        CP_Image_Free(circleImages[i]);
+    }
 }

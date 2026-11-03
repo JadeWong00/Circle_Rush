@@ -23,14 +23,25 @@ void Game_Init(void);
 void Game_Update(void);
 void Game_Exit(void);
 
+
+typedef enum CircleCategory
+{
+    CATEGORY_NORMAL,
+    CATEGORY_PENALTY,
+    CATEGORY_BONUS,
+    CATEGORY_DEBUFF
+} CircleCategory;
 typedef enum CircleType
 {
     CIRCLE_NORMAL,
+    CIRCLE_LOSE_POINTS,
+    CIRCLE_LOSE_HEART,
     CIRCLE_TIME_BUFF,
     CIRCLE_DOUBLE_POINTS,
     CIRCLE_EXTRA_HEART,
     CIRCLE_DARKNESS,
-    CIRCLE_INVERTED_MOUSE
+    CIRCLE_INVERTED_MOUSE,
+    CIRCLE_COLOR_BLIND
 } CircleType;
 
 typedef struct CircleTarget
@@ -42,6 +53,8 @@ typedef struct CircleTarget
     int pointValue;
     int isActive;
 
+    CircleCategory category;
     CircleType type;
+
 } CircleTarget;
 #endif
