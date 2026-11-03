@@ -29,6 +29,8 @@ static float circleMaxSpeed = 200.0f;
 static float spawnInterval = 1.0f;
 static int targetScore = 300;
 static float levelTimeLimit = 60.0f;
+static GameStatus gameStatus = GAME_PLAYING;
+static float tScaler = 1.0f;
 
 float circleVelX[MAX_CIRCLES];
 float circleVelY[MAX_CIRCLES];
@@ -40,7 +42,8 @@ CircleTarget circles[MAX_CIRCLES];
 /* Circle types */
 static const CircleType penaltyTypes[] = {
     CIRCLE_LOSE_POINTS,
-    CIRCLE_LOSE_HEART
+    CIRCLE_LOSE_HEART,
+    CIRCLE_LOSE_TIME
 };
 
 static const CircleType bonusTypes[] = {
@@ -54,14 +57,69 @@ static const CircleType debuffTypes[] = {
     CIRCLE_INVERTED_MOUSE,
     CIRCLE_COLOR_BLIND
 };
+//not finished yet (buffs + debuffs req)
+static void ApplyCircleEffect(CircleTarget* circle)
+{
+    switch (circle->type)
+    {
+    case CIRCLE_NORMAL:
+        player.points += circle->pointValue;
+        break;
+
+    case CIRCLE_LOSE_POINTS:
+        player.points -= circle->pointValue;
+
+        if (player.points < 0)
+        {
+            player.points = 0;
+        }
+        break;
+
+    case CIRCLE_LOSE_HEART:
+        if (player.hearts > 0)
+        {
+            player.hearts--;
+        }
+        break;
+    case CIRCLE_LOSE_TIME:
+        player.timeRemaining -= 3;
+        if (player.timeRemaining < 0) {
+            player.timeRemaining = 0;
+        }
+        break;
+
+    default:
+        break;
+    }
+
+    circle->isActive = 0;
+}
 
 
-static int CheckSuccess(int target, Player* player) {
-    if (player->points >= target) {
+static int CheckStatus(int target, const Player* player)
+{
+    // no hearts so lose
+    if (player->hearts <= 0)
+    {
+        return -1;
+    }
+
+    // reached points so win
+    if (player->points >= target)
+    {
         return 1;
     }
+
+    // no time so lose
+    if (player->timeRemaining <= 0.0f)
+    {
+        return -1;
+    }
+
+    //default
     return 0;
 }
+
 
 static CircleType RandomCircleType(const CircleType types[], size_t count)
 {
@@ -77,6 +135,7 @@ static int CreateRandomCircle(void)
             //spawning logic
             CircleCategory category;
             int randomNum = rand() % 100;
+            circles[i].pointValue =0;
 
             if (randomNum < 65)
             {
@@ -102,6 +161,7 @@ static int CreateRandomCircle(void)
             {
             case CATEGORY_NORMAL:
                 type = CIRCLE_NORMAL;
+                circles[i].pointValue = rand() % 100 + 1;
                 break;
 
             case CATEGORY_PENALTY:
@@ -109,6 +169,7 @@ static int CreateRandomCircle(void)
                     penaltyTypes,
                     sizeof(penaltyTypes) / sizeof(penaltyTypes[0])
                 );
+                circles[i].pointValue = rand() % 100 + 1;
                 break;
 
             case CATEGORY_BONUS:
@@ -145,13 +206,14 @@ static int CreateRandomCircle(void)
                     windowHeight - radius //bottom
                 );
 
-            circles[i].pointValue = rand() % 100 + 1;
+            
 
             // random direction + random speed
             float angle = CP_Random_RangeFloat(0.0f, 2.0f * 3.14159265f);
             float speed = CP_Random_RangeFloat(circleMinSpeed, circleMaxSpeed);
             circleVelX[i] = cosf(angle) * speed;
             circleVelY[i] = sinf(angle) * speed;
+            circles[i].timeRemaining = (float)(rand() % 5 + 2);
             circles[i].isActive = 1;
 
             return i;
@@ -160,7 +222,6 @@ static int CreateRandomCircle(void)
 
     return -1;
 }
-
 
 static void SetupLevelDifficulty(void)
 {
@@ -229,6 +290,18 @@ static void UpdateCircles(float dt)
     for (int i = 0; i < MAX_CIRCLES; i++)
     {
         if (!circles[i].isActive) continue;
+
+        if (!circles[i].isActive) continue;
+
+        //decreasing time for circles
+        circles[i].timeRemaining -= dt;
+
+        //removing circle if time = 0
+        if (circles[i].timeRemaining <= 0.0f)
+        {
+            circles[i].isActive = 0;
+            continue;
+        }
 
         circles[i].positionX += circleVelX[i] * dt;
         circles[i].positionY += circleVelY[i] * dt;
@@ -345,9 +418,104 @@ static void DrawHUD(void)
 }
 
 
+
+static void DrawResultScreen(void)
+{
+    float centerX = CP_System_GetWindowWidth() / 2.0f;
+    float centerY = CP_System_GetWindowHeight() / 2.0f;
+
+    // Darken the frozen gameplay background
+    CP_Settings_RectMode(CP_POSITION_CENTER);
+    CP_Settings_NoStroke();
+    CP_Settings_Fill(CP_Color_Create(0, 0, 0, 180));
+
+    CP_Graphics_DrawRect(
+        centerX,
+        centerY,
+        (float)CP_System_GetWindowWidth(),
+        (float)CP_System_GetWindowHeight()
+    );
+
+    CP_Font_Set(gameFont);
+    CP_Settings_TextAlignment(
+        CP_TEXT_ALIGN_H_CENTER,
+        CP_TEXT_ALIGN_V_MIDDLE
+    );
+
+    // Display win/lose
+    CP_Settings_TextSize(120.0f);
+
+    if (gameStatus == GAME_WIN)
+    {
+        CP_Settings_Fill(COL_GREEN);
+        CP_Font_DrawText("YOU WIN!", centerX, centerY);
+    }
+    else if (gameStatus == GAME_LOSE)
+    {
+        CP_Settings_Fill(COL_RED);
+        CP_Font_DrawText("YOU LOSE!", centerX, centerY);
+    }
+
+    // Back to levels button
+    float buttonX = centerX;
+    float buttonY = centerY + 170.0f;
+    float buttonWidth = 350.0f;
+    float buttonHeight = 90.0f;
+
+    int hovered = IsAreaClicked(
+        buttonX,
+        buttonY,
+        buttonWidth,
+        buttonHeight,
+        CP_Input_GetMouseX(),
+        CP_Input_GetMouseY()
+    );
+
+    // Draw button
+    CP_Settings_Stroke(COL_GREEN);
+    CP_Settings_StrokeWeight(hovered ? 5.0f : 3.0f);
+
+    CP_Settings_Fill(
+        hovered ?
+        CP_Color_Create(30, 90, 65, 255) :
+        CP_Color_Create(8, 18, 30, 255)
+    );
+
+    CP_Graphics_DrawRect(
+        buttonX,
+        buttonY,
+        buttonWidth,
+        buttonHeight
+    );
+
+    // Button text
+    CP_Settings_NoStroke();
+    CP_Settings_Fill(COL_WHITE);
+    CP_Settings_TextSize(50.0f);
+
+    CP_Font_DrawText(
+        "BACK TO LEVELS",
+        buttonX,
+        buttonY
+    );
+
+    // Handle click
+    if (hovered && CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
+    {
+        CP_Engine_SetNextGameState(
+            Level_Selection_Init,
+            Level_Selection_Update,
+            Level_Selection_Exit
+        );
+    }
+}
+
+
+
+
 void Game_Init(void)
 {
-    //Circle Assets
+    gameStatus = GAME_PLAYING;
     circleImages[CATEGORY_NORMAL] =
         CP_Image_Load("Assets/circleNormal.png");
 
@@ -365,11 +533,6 @@ void Game_Init(void)
     CP_Font_Set(gameFont);
     CP_Settings_ImageMode(CP_POSITION_CENTER);
     crosshair = CP_Image_Load("Assets/crosshair.bmp");
-
-    //player.points = 0;
-    //player.hearts = 3;
-    //player.timeRemaining = 90.0f;
-    //spawnTimer = 0.0f;
 
     /* Configure selected mode and level */
     SetupLevelDifficulty();
@@ -390,22 +553,68 @@ void Game_Init(void)
 }
 
 
+
 void Game_Update(void)
 {
     CP_Graphics_ClearBackground(COL_BG);
-    player.timeRemaining -= CP_System_GetDt();
 
-    if (player.timeRemaining < 0.0f) player.timeRemaining = 0.0f;
-    spawnTimer -= CP_System_GetDt();
+    float dt = CP_System_GetDt();
 
-    if (spawnTimer <= 0.0f)
+    //Game status for freeze
+    if (gameStatus == GAME_PLAYING)
     {
-        CreateRandomCircle();
-        spawnTimer = spawnInterval;
+        // Update timer
+        player.timeRemaining -= dt;
+
+        if (player.timeRemaining < 0.0f)
+        {
+            player.timeRemaining = 0.0f;
+        }
+
+        // Update spawn timer
+        spawnTimer -= dt;
+
+        if (spawnTimer <= 0.0f)
+        {
+            CreateRandomCircle();
+            spawnTimer = spawnInterval;
+        }
+
+        // Update circle movement and collisions
+        UpdateCircles(dt);
+
+        //Mouse click on circle
+        if (CP_Input_MouseClicked())
+        {
+            int clickedIndex = FindClickedCircle(
+                circles,
+                MAX_CIRCLES,
+                CP_Input_GetMouseX(),
+                CP_Input_GetMouseY()
+            );
+
+            if (clickedIndex != -1)
+            {
+                ApplyCircleEffect(&circles[clickedIndex]);
+            }
+        }
+
+        // Check win/lose conditions
+        int status = CheckStatus(targetScore, &player);
+
+        if (status == 1)
+        {
+            gameStatus = GAME_WIN;
+            printf("YOU WIN!\n");
+        }
+        else if (status == -1)
+        {
+            gameStatus = GAME_LOSE;
+            printf("YOU LOSE!\n");
+        }
     }
 
-    UpdateCircles(CP_System_GetDt());
-
+    //circle gene
     for (int i = 0; i < MAX_CIRCLES; i++)
     {
         if (circles[i].isActive)
@@ -420,25 +629,23 @@ void Game_Update(void)
             );
         }
     }
-    if (CP_Input_MouseClicked())
-    {
-        int clickedIndex = FindClickedCircle(
-            circles,
-            MAX_CIRCLES,
-            CP_Input_GetMouseX(),
-            CP_Input_GetMouseY()
-        );
 
-        if (clickedIndex != -1)
-        {
-            player.points += circles[clickedIndex].pointValue;
-            circles[clickedIndex].isActive = 0;
-        }
+    //HUD
+    DrawHUD();
+
+    //screen for win or lose.
+    if (gameStatus == GAME_WIN || gameStatus == GAME_LOSE)
+    {
+        DrawResultScreen();
     }
 
-    DrawHUD();
+    //crosshair/ingamecursor
     DrawCursor(crosshair);
 }
+
+
+
+
 
 void Game_Exit(void) {
     CP_Font_Free(gameFont);
@@ -448,3 +655,4 @@ void Game_Exit(void) {
         CP_Image_Free(circleImages[i]);
     }
 }
+

@@ -36,6 +36,7 @@ typedef enum CircleType
     CIRCLE_NORMAL,
     CIRCLE_LOSE_POINTS,
     CIRCLE_LOSE_HEART,
+    CIRCLE_LOSE_TIME,
     CIRCLE_TIME_BUFF,
     CIRCLE_DOUBLE_POINTS,
     CIRCLE_EXTRA_HEART,
@@ -49,7 +50,7 @@ typedef struct CircleTarget
     float positionX;
     float positionY;
     float radius;
-
+    float timeRemaining;
     int pointValue;
     int isActive;
 
@@ -57,4 +58,13 @@ typedef struct CircleTarget
     CircleType type;
 
 } CircleTarget;
+
+typedef enum GameStatus
+{
+    GAME_PLAYING,
+    GAME_WIN,
+    GAME_LOSE,
+    GAME_PAUSED
+} GameStatus;
+
 #endif
