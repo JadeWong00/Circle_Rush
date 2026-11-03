@@ -8,7 +8,6 @@
 // Copyright © 2026 DigiPen, All rights reserved.
 //---------------------------------------------------------
 
-
 #include <stdio.h>
 #include "cprocessing.h"
 #include "levels.h"
@@ -19,10 +18,8 @@
 /* Button dimensions */
 #define MODE_WIDTH 350.0f
 #define MODE_HEIGHT 110.0f
-
 #define LEVEL_WIDTH 190.0f
 #define LEVEL_HEIGHT 110.0f
-
 #define BACK_WIDTH 220.0f
 #define BACK_HEIGHT 80.0f
 
@@ -33,9 +30,21 @@ int selectedLevel = 1;
 /* Screen font */
 static CP_Font levelFont;
 
-/*----------------------------------------
-  Draw a button and return hover status
-----------------------------------------*/
+/* Custom cursor */
+static CP_Image levelCursor;
+
+/* Apply transparency to a colour */
+static CP_Color WithAlpha(CP_Color color, int alpha)
+{
+    return CP_Color_Create(
+        color.r,
+        color.g,
+        color.b,
+        (unsigned char)alpha
+    );
+}
+
+/*same hover style as Main Menu buttons.*/
 static int DrawSelectionButton(
     float x,
     float y,
@@ -52,34 +61,39 @@ static int DrawSelectionButton(
         mouseX, mouseY
     );
 
-    CP_Settings_Stroke(color);
+    /* Border */
     CP_Settings_StrokeWeight(
         hovered ? 5.0f : 3.0f
     );
 
+    CP_Settings_Stroke(color);
+
+    /* Background - same as Main Menu */
     CP_Settings_Fill(
-        hovered ? color : COL_BG
+        hovered
+        ? WithAlpha(color, 90)
+        : CP_Color_Create(8, 18, 30, 255)
     );
 
     CP_Graphics_DrawRect(
         x, y, width, height
     );
 
+    /* Text - same as Main Menu */
     CP_Settings_NoStroke();
 
     CP_Settings_Fill(
-        hovered ? COL_BG : color
+        hovered ? COL_WHITE : color
     );
 
-    CP_Settings_TextSize(60.0f);
+    CP_Settings_TextSize(75.0f);
+
     CP_Font_DrawText(label, x, y);
 
     return hovered;
 }
 
-/*========================================
-  MODE SELECTION
-========================================*/
+/* MODE SELECTION */
 
 void Mode_Selection_Init(void)
 {
@@ -87,13 +101,20 @@ void Mode_Selection_Init(void)
         "Assets/TT Lakes Neue Trial Compressed DemiBold.ttf"
     );
 
-    CP_System_ShowCursor(1);
+    /* Hide Windows cursor */
+    CP_System_ShowCursor(0);
+
+    /* Load custom cursor */
+    levelCursor = CP_Image_Load(
+        "Assets/curDefault.bmp"
+    );
+
+    CP_Settings_ImageMode(CP_POSITION_CENTER);
 }
 
 void Mode_Selection_Update(void)
 {
-    float centerX =
-        CP_System_GetWindowWidth() / 2.0f;
+    float centerX = CP_System_GetWindowWidth() / 2.0f;
 
     int aimHover;
     int rushHover;
@@ -113,7 +134,7 @@ void Mode_Selection_Update(void)
         CP_TEXT_ALIGN_V_MIDDLE
     );
 
-    /* Screen title */
+    /* Title */
     CP_Settings_NoStroke();
     CP_Settings_Fill(COL_GREEN);
     CP_Settings_TextSize(100.0f);
@@ -123,7 +144,7 @@ void Mode_Selection_Update(void)
         centerX, 150.0f
     );
 
-    /* AIM button */
+    /* AIM */
     aimHover = DrawSelectionButton(
         centerX, 340.0f,
         MODE_WIDTH, MODE_HEIGHT,
@@ -131,7 +152,7 @@ void Mode_Selection_Update(void)
         COL_GREEN
     );
 
-    /* RUSH button */
+    /* RUSH */
     rushHover = DrawSelectionButton(
         centerX, 490.0f,
         MODE_WIDTH, MODE_HEIGHT,
@@ -139,7 +160,7 @@ void Mode_Selection_Update(void)
         CP_Color_Create(255, 190, 60, 255)
     );
 
-    /* TRICK button */
+    /* TRICK */
     trickHover = DrawSelectionButton(
         centerX, 640.0f,
         MODE_WIDTH, MODE_HEIGHT,
@@ -147,7 +168,7 @@ void Mode_Selection_Update(void)
         CP_Color_Create(180, 120, 255, 255)
     );
 
-    /* BACK button */
+    /* BACK */
     backHover = DrawSelectionButton(
         150.0f, 805.0f,
         BACK_WIDTH, BACK_HEIGHT,
@@ -155,7 +176,10 @@ void Mode_Selection_Update(void)
         COL_RED
     );
 
-    /* Handle button clicks */
+    /* Draw custom cursor */
+    DrawCursor(levelCursor);
+
+    /* Handle mouse clicks */
     if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
     {
         if (aimHover)
@@ -202,11 +226,10 @@ void Mode_Selection_Update(void)
 void Mode_Selection_Exit(void)
 {
     CP_Font_Free(levelFont);
+    CP_Image_Free(levelCursor);
 }
 
-/*========================================
-  LEVEL SELECTION
-========================================*/
+/* LEVEL SELECTION */
 
 void Level_Selection_Init(void)
 {
@@ -214,7 +237,15 @@ void Level_Selection_Init(void)
         "Assets/TT Lakes Neue Trial Compressed DemiBold.ttf"
     );
 
-    CP_System_ShowCursor(1);
+    /* Hide Windows cursor */
+    CP_System_ShowCursor(0);
+
+    /* Load custom cursor */
+    levelCursor = CP_Image_Load(
+        "Assets/curDefault.bmp"
+    );
+
+    CP_Settings_ImageMode(CP_POSITION_CENTER);
 }
 
 void Level_Selection_Update(void)
@@ -226,7 +257,6 @@ void Level_Selection_Update(void)
     char levelText[16];
 
     int hovered[5];
-
     int backHover;
 
     const char* modeName = "AIM";
@@ -254,7 +284,7 @@ void Level_Selection_Update(void)
         modeName = "TRICK";
     }
 
-    /* Draw title */
+    /* Title */
     snprintf(
         title,
         sizeof(title),
@@ -267,10 +297,11 @@ void Level_Selection_Update(void)
     CP_Settings_TextSize(90.0f);
 
     CP_Font_DrawText(
-        title, centerX, 180.0f
+        title,
+        centerX, 180.0f
     );
 
-    /* Draw 5 level buttons */
+    /* Draw Level 1 - Level 5 buttons */
     for (int i = 0; i < 5; i++)
     {
         float x = 280.0f + i * 260.0f;
@@ -278,7 +309,8 @@ void Level_Selection_Update(void)
         snprintf(
             levelText,
             sizeof(levelText),
-            "%d", i + 1
+            "%d",
+            i + 1
         );
 
         hovered[i] = DrawSelectionButton(
@@ -290,7 +322,7 @@ void Level_Selection_Update(void)
         );
     }
 
-    /* BACK button */
+    /* BACK */
     backHover = DrawSelectionButton(
         150.0f, 805.0f,
         BACK_WIDTH, BACK_HEIGHT,
@@ -298,7 +330,10 @@ void Level_Selection_Update(void)
         COL_RED
     );
 
-    /* Handle button clicks */
+    /* Draw custom cursor */
+    DrawCursor(levelCursor);
+
+    /* Handle mouse clicks */
     if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
     {
         if (backHover)
@@ -333,4 +368,5 @@ void Level_Selection_Update(void)
 void Level_Selection_Exit(void)
 {
     CP_Font_Free(levelFont);
+    CP_Image_Free(levelCursor);
 }
