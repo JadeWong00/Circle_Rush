@@ -20,6 +20,12 @@ CP_Font gameFont;
 CP_Image crossA, crossB, circleNormal;
 float spawnTimer;
 #define MAX_CIRCLES 10
+#define CIRCLE_SCALE 1.5f
+#define CIRCLE_MIN_SPEED 100.0f
+#define CIRCLE_MAX_SPEED 200.0f
+
+float circleVelX[MAX_CIRCLES];
+float circleVelY[MAX_CIRCLES];
 
 CircleTarget circles[MAX_CIRCLES];
 
@@ -29,7 +35,7 @@ int CreateRandomCircle(CircleType type)
     {
         if (circles[i].isActive == 0)
         {
-            float radius = CP_Image_GetHeight(circleNormal) / 2.0f;
+            float radius = (CP_Image_GetHeight(circleNormal) / 2.0f) * CIRCLE_SCALE;
             float windowWidth =
                 (float)CP_System_GetWindowWidth();
             float windowHeight =
@@ -53,6 +59,12 @@ int CreateRandomCircle(CircleType type)
             circles[i].type = type;
             circles[i].color =
                 CP_Color_Create(255, 0, 0, 255);
+
+            // random direction + random speed
+            float angle = CP_Random_RangeFloat(0.0f, 2.0f * 3.14159265f);
+            float speed = CP_Random_RangeFloat(CIRCLE_MIN_SPEED, CIRCLE_MAX_SPEED);
+            circleVelX[i] = cosf(angle) * speed;
+            circleVelY[i] = sinf(angle) * speed;
             circles[i].isActive = 1;
 
             return i;
@@ -61,7 +73,89 @@ int CreateRandomCircle(CircleType type)
 
     return -1;
 }
+static void UpdateCircles(float dt)
+{
+    float windowWidth = (float)CP_System_GetWindowWidth();
+    float windowHeight = (float)CP_System_GetWindowHeight();
 
+    // move + bounce off screen edges
+    for (int i = 0; i < MAX_CIRCLES; i++)
+    {
+        if (!circles[i].isActive) continue;
+
+        circles[i].positionX += circleVelX[i] * dt;
+        circles[i].positionY += circleVelY[i] * dt;
+
+        float r = circles[i].radius;
+
+        if (circles[i].positionX < r)
+        {
+            circles[i].positionX = r;
+            circleVelX[i] = fabsf(circleVelX[i]);
+        }
+        else if (circles[i].positionX > windowWidth - r)
+        {
+            circles[i].positionX = windowWidth - r;
+            circleVelX[i] = -fabsf(circleVelX[i]);
+        }
+
+        if (circles[i].positionY < r)
+        {
+            circles[i].positionY = r;
+            circleVelY[i] = fabsf(circleVelY[i]);
+        }
+        else if (circles[i].positionY > windowHeight - r)
+        {
+            circles[i].positionY = windowHeight - r;
+            circleVelY[i] = -fabsf(circleVelY[i]);
+        }
+    }
+
+    // circle vs circle: reverse direction when they bump
+    for (int i = 0; i < MAX_CIRCLES; i++)
+    {
+        if (!circles[i].isActive) continue;
+
+        for (int j = i + 1; j < MAX_CIRCLES; j++)
+        {
+            if (!circles[j].isActive) continue;
+
+            float dx = circles[j].positionX - circles[i].positionX;
+            float dy = circles[j].positionY - circles[i].positionY;
+            float minDist = circles[i].radius + circles[j].radius;
+            float distSq = dx * dx + dy * dy;
+
+            if (distSq < minDist * minDist)
+            {
+                float dist = sqrtf(distSq);
+
+                // avoid divide by zero if centers are identical
+                if (dist < 0.0001f)
+                {
+                    dx = 1.0f;
+                    dy = 0.0f;
+                    dist = 1.0f;
+                }
+
+                // push them apart so they don't stay stuck together
+                float overlap = (minDist - dist) / 2.0f;
+                float nx = dx / dist;
+                float ny = dy / dist;
+
+                circles[i].positionX -= nx * overlap;
+                circles[i].positionY -= ny * overlap;
+                circles[j].positionX += nx * overlap;
+                circles[j].positionY += ny * overlap;
+
+                // go the opposite direction
+                circleVelX[i] = -circleVelX[i];
+                circleVelY[i] = -circleVelY[i];
+                circleVelX[j] = -circleVelX[j];
+                circleVelY[j] = -circleVelY[j];
+            }
+        }
+    }
+}
 
 static void DrawHUD(void)
 {
@@ -141,6 +235,8 @@ void Game_Update(void)
         CreateRandomCircle(CIRCLE_NORMAL);
         spawnTimer = 1.0f;
     }
+
+    UpdateCircles(CP_System_GetDt());
 
     for (int i = 0; i < MAX_CIRCLES; i++)
     {
