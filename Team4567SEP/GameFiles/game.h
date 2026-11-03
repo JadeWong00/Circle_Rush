@@ -40,7 +40,6 @@ typedef struct CircleTarget
     float radius;
 
     int pointValue;
-    CP_Color color;
     int isActive;
 
     CircleType type;

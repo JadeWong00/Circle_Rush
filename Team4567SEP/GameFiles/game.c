@@ -18,7 +18,7 @@
 
 Player player;
 CP_Font gameFont;
-CP_Image crossA, crossB, circleNormal;
+CP_Image crosshair, circle_normal;
 float spawnTimer;
 #define MAX_CIRCLES 10
 /* Level difficulty settings */
@@ -40,11 +40,9 @@ int CreateRandomCircle(CircleType type)
     {
         if (circles[i].isActive == 0)
         {
-            float radius = (CP_Image_GetHeight(circleNormal) / 2.0f) * circleScale;
-            float windowWidth =
-                (float)CP_System_GetWindowWidth();
-            float windowHeight =
-                (float)CP_System_GetWindowHeight();
+            float radius = (CP_Image_GetHeight(circle_normal) / 2.0f) * circleScale;
+            float windowWidth = (float)CP_System_GetWindowWidth();
+            float windowHeight = (float)CP_System_GetWindowHeight();
 
             circles[i].radius = radius;
 
@@ -62,8 +60,6 @@ int CreateRandomCircle(CircleType type)
 
             circles[i].pointValue = rand() % 100 + 1;
             circles[i].type = type;
-            circles[i].color =
-                CP_Color_Create(255, 0, 0, 255);
 
             // random direction + random speed
             float angle = CP_Random_RangeFloat(0.0f, 2.0f * 3.14159265f);
@@ -229,77 +225,35 @@ static void DrawHUD(void)
 
     CP_Font_Set(gameFont);
     CP_Settings_TextSize(36.0f);
-    CP_Settings_TextAlignment(
-        CP_TEXT_ALIGN_H_LEFT,
-        CP_TEXT_ALIGN_V_TOP
-    );
-
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
+    
     CP_Settings_NoStroke();
     CP_Settings_Fill(COL_WHITE);
 
-    snprintf(
-        text,
-        sizeof(text),
-        "Time: %d",
-        (int)ceilf(player.timeRemaining)
-    );
+    snprintf(text,sizeof(text),"Time: %d",(int)ceilf(player.timeRemaining));
     CP_Font_DrawText(text, 20.0f, 20.0f);
 
-    snprintf(
-        text,
-        sizeof(text),
-        "Points: %d",
-        player.points
-    );
+    snprintf(text, sizeof(text), "Points: %d", player.points);
     CP_Font_DrawText(text, 20.0f, 65.0f);
 
-    snprintf(
-        text,
-        sizeof(text),
-        "Hearts: %d",
-        player.hearts
-    );
+    snprintf(text, sizeof(text), "Hearts: %d", player.hearts);
     CP_Font_DrawText(text, 20.0f, 110.0f);
 
     /* Determine selected game mode */
-    if (selectedMode == MODE_AIM)
-    {
-        modeName = "AIM";
-    }
-    else if (selectedMode == MODE_RUSH)
-    {
-        modeName = "RUSH";
-    }
-    else if (selectedMode == MODE_TRICK)
-    {
-        modeName = "TRICK";
-    }
+    if (selectedMode == MODE_AIM) modeName = "AIM";
+    else if (selectedMode == MODE_RUSH) modeName = "RUSH";
+    else if (selectedMode == MODE_TRICK) modeName = "TRICK";
 
     /* Display selected mode */
-    snprintf(
-        text,
-        sizeof(text),
-        "Mode: %s",
-        modeName
-    );
+    snprintf(text, sizeof(text), "Mode: %s", modeName);
 
     CP_Font_DrawText(text, 20.0f, 155.0f);
 
     /* Display selected level */
-    snprintf(
-        text,
-        sizeof(text),
-        "Level: %d",
-        selectedLevel
-    );
+    snprintf(text, sizeof(text), "Level: %d", selectedLevel);
 
     /* Display target score */
-    snprintf(
-        text,
-        sizeof(text),
-        "Target: %d",
-        targetScore
-    );
+    snprintf(text, sizeof(text), "Target: %d", targetScore);
 
     CP_Font_DrawText(text, 20.0f, 245.0f);
 }
@@ -311,9 +265,8 @@ void Game_Init(void)
     gameFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
     CP_Font_Set(gameFont);
     CP_Settings_ImageMode(CP_POSITION_CENTER);
-    crossA = CP_Image_Load("Assets/curCrossA.bmp");
-    crossB = CP_Image_Load("Assets/curCrossB.bmp");
-    circleNormal = CP_Image_Load("Assets/circleNormal.png");
+    crosshair = CP_Image_Load("Assets/crosshair.bmp");
+    circle_normal = CP_Image_Load("Assets/circleNormal.png");
 
     //player.points = 0;
     //player.hearts = 3;
@@ -344,10 +297,7 @@ void Game_Update(void)
     CP_Graphics_ClearBackground(COL_BG);
     player.timeRemaining -= CP_System_GetDt();
 
-    if (player.timeRemaining < 0.0f)
-    {
-        player.timeRemaining = 0.0f;
-    }
+    if (player.timeRemaining < 0.0f) player.timeRemaining = 0.0f;
     spawnTimer -= CP_System_GetDt();
 
     if (spawnTimer <= 0.0f)
@@ -362,10 +312,8 @@ void Game_Update(void)
     {
         if (circles[i].isActive)
         {
-            CP_Settings_Fill(circles[i].color);
-
             CP_Image_Draw(
-                circleNormal,
+                circle_normal,
                 circles[i].positionX,
                 circles[i].positionY,
                 circles[i].radius * 2.0f,
@@ -391,12 +339,11 @@ void Game_Update(void)
     }
 
     DrawHUD();
-    DrawCursor(crossB);
+    DrawCursor(crosshair);
 }
 
 void Game_Exit(void) {
     CP_Font_Free(gameFont);
-    CP_Image_Free(crossA);
-    CP_Image_Free(crossB);
-    CP_Image_Free(circleNormal);
+    CP_Image_Free(crosshair);
+    CP_Image_Free(circle_normal);
 }

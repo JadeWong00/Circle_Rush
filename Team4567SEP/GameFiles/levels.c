@@ -36,12 +36,7 @@ static CP_Image levelCursor;
 /* Apply transparency to a colour */
 static CP_Color WithAlpha(CP_Color color, int alpha)
 {
-    return CP_Color_Create(
-        color.r,
-        color.g,
-        color.b,
-        (unsigned char)alpha
-    );
+   return CP_Color_Create(color.r, color.g, color.b, (unsigned char)alpha);
 }
 
 /*same hover style as Main Menu buttons.*/
@@ -56,35 +51,19 @@ static int DrawSelectionButton(
     float mouseX = CP_Input_GetMouseX();
     float mouseY = CP_Input_GetMouseY();
 
-    int hovered = IsAreaClicked(
-        x, y, width, height,
-        mouseX, mouseY
-    );
+    int hovered = IsAreaClicked(x, y, width, height, mouseX, mouseY);
 
     /* Border */
-    CP_Settings_StrokeWeight(
-        hovered ? 5.0f : 3.0f
-    );
-
+    CP_Settings_StrokeWeight(hovered ? 5.0f : 3.0f);
     CP_Settings_Stroke(color);
 
     /* Background - same as Main Menu */
-    CP_Settings_Fill(
-        hovered
-        ? WithAlpha(color, 90)
-        : CP_Color_Create(8, 18, 30, 255)
-    );
-
-    CP_Graphics_DrawRect(
-        x, y, width, height
-    );
+    CP_Settings_Fill(hovered ? WithAlpha(color, 90) : CP_Color_Create(8, 18, 30, 255));
+    CP_Graphics_DrawRect(x, y, width, height);
 
     /* Text - same as Main Menu */
     CP_Settings_NoStroke();
-
-    CP_Settings_Fill(
-        hovered ? COL_WHITE : color
-    );
+    CP_Settings_Fill(hovered ? COL_WHITE : color);
 
     CP_Settings_TextSize(75.0f);
 
@@ -97,19 +76,13 @@ static int DrawSelectionButton(
 
 void Mode_Selection_Init(void)
 {
-    levelFont = CP_Font_Load(
-        "Assets/TT Lakes Neue Trial Compressed DemiBold.ttf"
-    );
+    levelFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
 
     /* Hide Windows cursor */
     CP_System_ShowCursor(0);
 
     /* Load custom cursor */
-    levelCursor = CP_Image_Load(
-        "Assets/curDefault.bmp"
-    );
-
-    CP_Settings_ImageMode(CP_POSITION_CENTER);
+    levelCursor = CP_Image_Load("Assets/curDefault.bmp");
 }
 
 void Mode_Selection_Update(void)
@@ -123,26 +96,18 @@ void Mode_Selection_Update(void)
 
     CP_Graphics_ClearBackground(COL_BG);
 
-    CP_Settings_RectMode(
-        CP_POSITION_CENTER
-    );
+    CP_Settings_RectMode(CP_POSITION_CENTER);
 
     CP_Font_Set(levelFont);
 
-    CP_Settings_TextAlignment(
-        CP_TEXT_ALIGN_H_CENTER,
-        CP_TEXT_ALIGN_V_MIDDLE
-    );
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER,CP_TEXT_ALIGN_V_MIDDLE);
 
     /* Title */
     CP_Settings_NoStroke();
     CP_Settings_Fill(COL_GREEN);
     CP_Settings_TextSize(100.0f);
 
-    CP_Font_DrawText(
-        "SELECT MODE",
-        centerX, 150.0f
-    );
+    CP_Font_DrawText("SELECT MODE",centerX, 150.0f);
 
     /* AIM */
     aimHover = DrawSelectionButton(
@@ -182,43 +147,15 @@ void Mode_Selection_Update(void)
     /* Handle mouse clicks */
     if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
     {
-        if (aimHover)
-        {
-            selectedMode = MODE_AIM;
+        if (backHover) CP_Engine_SetNextGameState(Main_Menu_Init, Main_Menu_Update, Main_Menu_Exit);
+        else {
+            if (aimHover || rushHover || trickHover) {
+                if (aimHover) selectedMode = MODE_AIM;
+                else if (rushHover) selectedMode = MODE_RUSH;
+                else if (trickHover) selectedMode = MODE_TRICK;
 
-            CP_Engine_SetNextGameState(
-                Level_Selection_Init,
-                Level_Selection_Update,
-                Level_Selection_Exit
-            );
-        }
-        else if (rushHover)
-        {
-            selectedMode = MODE_RUSH;
-
-            CP_Engine_SetNextGameState(
-                Level_Selection_Init,
-                Level_Selection_Update,
-                Level_Selection_Exit
-            );
-        }
-        else if (trickHover)
-        {
-            selectedMode = MODE_TRICK;
-
-            CP_Engine_SetNextGameState(
-                Level_Selection_Init,
-                Level_Selection_Update,
-                Level_Selection_Exit
-            );
-        }
-        else if (backHover)
-        {
-            CP_Engine_SetNextGameState(
-                Main_Menu_Init,
-                Main_Menu_Update,
-                Main_Menu_Exit
-            );
+                CP_Engine_SetNextGameState(Level_Selection_Init, Level_Selection_Update, Level_Selection_Exit);
+            }
         }
     }
 }
@@ -233,25 +170,18 @@ void Mode_Selection_Exit(void)
 
 void Level_Selection_Init(void)
 {
-    levelFont = CP_Font_Load(
-        "Assets/TT Lakes Neue Trial Compressed DemiBold.ttf"
-    );
+    levelFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
 
     /* Hide Windows cursor */
     CP_System_ShowCursor(0);
 
     /* Load custom cursor */
-    levelCursor = CP_Image_Load(
-        "Assets/curDefault.bmp"
-    );
-
-    CP_Settings_ImageMode(CP_POSITION_CENTER);
+    levelCursor = CP_Image_Load("Assets/curDefault.bmp");
 }
 
 void Level_Selection_Update(void)
 {
-    float centerX =
-        CP_System_GetWindowWidth() / 2.0f;
+    float centerX = CP_System_GetWindowWidth() / 2.0f;
 
     char title[64];
     char levelText[16];
@@ -263,55 +193,31 @@ void Level_Selection_Update(void)
 
     CP_Graphics_ClearBackground(COL_BG);
 
-    CP_Settings_RectMode(
-        CP_POSITION_CENTER
-    );
+    CP_Settings_RectMode(CP_POSITION_CENTER);
 
     CP_Font_Set(levelFont);
 
-    CP_Settings_TextAlignment(
-        CP_TEXT_ALIGN_H_CENTER,
-        CP_TEXT_ALIGN_V_MIDDLE
-    );
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER,CP_TEXT_ALIGN_V_MIDDLE);
 
     /* Determine selected mode */
-    if (selectedMode == MODE_RUSH)
-    {
-        modeName = "RUSH";
-    }
-    else if (selectedMode == MODE_TRICK)
-    {
-        modeName = "TRICK";
-    }
+    if (selectedMode == MODE_RUSH) modeName = "RUSH";
+    else if (selectedMode == MODE_TRICK) modeName = "TRICK";
 
     /* Title */
-    snprintf(
-        title,
-        sizeof(title),
-        "%s - SELECT LEVEL",
-        modeName
-    );
+    snprintf(title, sizeof(title), "%s - SELECT LEVEL", modeName);
 
     CP_Settings_NoStroke();
     CP_Settings_Fill(COL_GREEN);
     CP_Settings_TextSize(90.0f);
 
-    CP_Font_DrawText(
-        title,
-        centerX, 180.0f
-    );
+    CP_Font_DrawText(title,centerX, 180.0f);
 
     /* Draw Level 1 - Level 5 buttons */
     for (int i = 0; i < 5; i++)
     {
         float x = 280.0f + i * 260.0f;
 
-        snprintf(
-            levelText,
-            sizeof(levelText),
-            "%d",
-            i + 1
-        );
+        snprintf(levelText,sizeof(levelText),"%d", i + 1);
 
         hovered[i] = DrawSelectionButton(
             x, 450.0f,
@@ -338,11 +244,7 @@ void Level_Selection_Update(void)
     {
         if (backHover)
         {
-            CP_Engine_SetNextGameState(
-                Mode_Selection_Init,
-                Mode_Selection_Update,
-                Mode_Selection_Exit
-            );
+            CP_Engine_SetNextGameState(Mode_Selection_Init,Mode_Selection_Update,Mode_Selection_Exit);
 
             return;
         }
@@ -353,11 +255,7 @@ void Level_Selection_Update(void)
             {
                 selectedLevel = i + 1;
 
-                CP_Engine_SetNextGameState(
-                    Game_Init,
-                    Game_Update,
-                    Game_Exit
-                );
+                CP_Engine_SetNextGameState(Game_Init,Game_Update,Game_Exit);
 
                 return;
             }
