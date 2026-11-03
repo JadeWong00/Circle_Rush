@@ -21,9 +21,13 @@ CP_Font gameFont;
 CP_Image crossA, crossB, circleNormal;
 float spawnTimer;
 #define MAX_CIRCLES 10
-#define CIRCLE_SCALE 1.5f
-#define CIRCLE_MIN_SPEED 100.0f
-#define CIRCLE_MAX_SPEED 200.0f
+/* Level difficulty settings */
+static float circleScale = 1.5f;
+static float circleMinSpeed = 100.0f;
+static float circleMaxSpeed = 200.0f;
+static float spawnInterval = 1.0f;
+static int targetScore = 300;
+static float levelTimeLimit = 60.0f;
 
 float circleVelX[MAX_CIRCLES];
 float circleVelY[MAX_CIRCLES];
@@ -36,7 +40,7 @@ int CreateRandomCircle(CircleType type)
     {
         if (circles[i].isActive == 0)
         {
-            float radius = (CP_Image_GetHeight(circleNormal) / 2.0f) * CIRCLE_SCALE;
+            float radius = (CP_Image_GetHeight(circleNormal) / 2.0f) * circleScale;
             float windowWidth =
                 (float)CP_System_GetWindowWidth();
             float windowHeight =
@@ -63,7 +67,7 @@ int CreateRandomCircle(CircleType type)
 
             // random direction + random speed
             float angle = CP_Random_RangeFloat(0.0f, 2.0f * 3.14159265f);
-            float speed = CP_Random_RangeFloat(CIRCLE_MIN_SPEED, CIRCLE_MAX_SPEED);
+            float speed = CP_Random_RangeFloat(circleMinSpeed, circleMaxSpeed);
             circleVelX[i] = cosf(angle) * speed;
             circleVelY[i] = sinf(angle) * speed;
             circles[i].isActive = 1;
@@ -74,6 +78,66 @@ int CreateRandomCircle(CircleType type)
 
     return -1;
 }
+
+
+static void SetupLevelDifficulty(void)
+{
+    int level = selectedLevel;
+
+    /* Keep level between 1 and 5 */
+    if (level < 1)
+    {
+        level = 1;
+    }
+    else if (level > 5)
+    {
+        level = 5;
+    }
+
+    /* Default settings */
+    circleScale = 1.5f;
+    circleMinSpeed = 100.0f;
+    circleMaxSpeed = 200.0f;
+    spawnInterval = 1.0f;
+    levelTimeLimit = 60.0f;
+    targetScore = 200 + (level - 1) * 100;
+
+    if (selectedMode == MODE_AIM)
+    {
+        /* Targets become smaller */
+        circleScale = 1.8f - (level - 1) * 0.25f;
+
+        /* Gradually increase movement */
+        circleMinSpeed = 30.0f + (level - 1) * 20.0f;
+        circleMaxSpeed = 70.0f + (level - 1) * 20.0f;
+
+        spawnInterval = 1.2f;
+    }
+    else if (selectedMode == MODE_RUSH)
+    {
+        /* Keep circle size unchanged */
+        circleScale = 1.5f;
+
+        /* Increase target speed */
+        circleMinSpeed = 80.0f + (level - 1) * 40.0f;
+        circleMaxSpeed = 130.0f + (level - 1) * 40.0f;
+
+        /* Spawn more frequently */
+        spawnInterval = 1.5f - (level - 1) * 0.2f;
+    }
+    else if (selectedMode == MODE_TRICK)
+    {
+        circleScale = 1.5f;
+
+        circleMinSpeed = 80.0f;
+        circleMaxSpeed = 150.0f;
+
+        spawnInterval = 1.0f;
+
+        /* Special effects will be added later */
+    }
+}
+
 static void UpdateCircles(float dt)
 {
     float windowWidth = (float)CP_System_GetWindowWidth();
@@ -229,7 +293,15 @@ static void DrawHUD(void)
         selectedLevel
     );
 
-    CP_Font_DrawText(text, 20.0f, 200.0f);
+    /* Display target score */
+    snprintf(
+        text,
+        sizeof(text),
+        "Target: %d",
+        targetScore
+    );
+
+    CP_Font_DrawText(text, 20.0f, 245.0f);
 }
 
 
@@ -243,9 +315,20 @@ void Game_Init(void)
     crossB = CP_Image_Load("Assets/curCrossB.bmp");
     circleNormal = CP_Image_Load("Assets/circleNormal.png");
 
+    //player.points = 0;
+    //player.hearts = 3;
+    //player.timeRemaining = 90.0f;
+    //spawnTimer = 0.0f;
+
+    /* Configure selected mode and level */
+    SetupLevelDifficulty();
+
+    /* Initialize player */
     player.points = 0;
     player.hearts = 3;
-    player.timeRemaining = 90.0f;
+    player.timeRemaining = levelTimeLimit;
+
+    /* Start spawning immediately */
     spawnTimer = 0.0f;
 
     for (int i = 0; i < MAX_CIRCLES; i++)
@@ -270,7 +353,7 @@ void Game_Update(void)
     if (spawnTimer <= 0.0f)
     {
         CreateRandomCircle(CIRCLE_NORMAL);
-        spawnTimer = 1.0f;
+        spawnTimer = spawnInterval;
     }
 
     UpdateCircles(CP_System_GetDt());
