@@ -14,6 +14,7 @@
 #include <stdbool.h>
 #include <math.h>
 #include <stdlib.h>
+#include "levels.h"
 
 Player player;
 CP_Font gameFont;
@@ -160,6 +161,7 @@ static void UpdateCircles(float dt)
 static void DrawHUD(void)
 {
     char text[64];
+    const char* modeName = "AIM";
 
     CP_Font_Set(gameFont);
     CP_Settings_TextSize(36.0f);
@@ -194,11 +196,46 @@ static void DrawHUD(void)
         player.hearts
     );
     CP_Font_DrawText(text, 20.0f, 110.0f);
+
+    /* Determine selected game mode */
+    if (selectedMode == MODE_AIM)
+    {
+        modeName = "AIM";
+    }
+    else if (selectedMode == MODE_RUSH)
+    {
+        modeName = "RUSH";
+    }
+    else if (selectedMode == MODE_TRICK)
+    {
+        modeName = "TRICK";
+    }
+
+    /* Display selected mode */
+    snprintf(
+        text,
+        sizeof(text),
+        "Mode: %s",
+        modeName
+    );
+
+    CP_Font_DrawText(text, 20.0f, 155.0f);
+
+    /* Display selected level */
+    snprintf(
+        text,
+        sizeof(text),
+        "Level: %d",
+        selectedLevel
+    );
+
+    CP_Font_DrawText(text, 20.0f, 200.0f);
 }
 
 
 void Game_Init(void)
 {
+    CP_System_ShowCursor(0);
     gameFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
     CP_Font_Set(gameFont);
     CP_Settings_ImageMode(CP_POSITION_CENTER);

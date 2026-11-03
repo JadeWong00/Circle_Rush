@@ -12,6 +12,7 @@
 #include "mainmenu.h"
 #include "game.h"
 #include "utils.h"
+#include "levels.h"
 
 // --- BUTTON LAYOUT ---
 #define BUTTON_WIDTH 320.0f
@@ -101,7 +102,7 @@ void Main_Menu_Update(void)
 	{
 		if (play_hover)
 		{
-			CP_Engine_SetNextGameState(Game_Init, Game_Update, Game_Exit);
+			CP_Engine_SetNextGameState(Mode_Selection_Init, Mode_Selection_Update, Mode_Selection_Exit);
 		}
 		else if (exit_hover)
 		{
