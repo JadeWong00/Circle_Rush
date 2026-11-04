@@ -16,20 +16,17 @@
 
 int IsAreaClicked(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y);
 
-int FindClickedCircle(
-    CircleTarget circleArray[],
-    int arraySize,
-    float mouseX,
-    float mouseY
-);
+int FindClickedCircle(CircleTarget circleArray[], int arraySize, float mouseX, float mouseY);
 
 // draws cursor image at cursor x,y position at half of image width and height.
 void DrawCursor(CP_Image cursor);
 
 // --- THEME COLOURS ---
 #define COL_BG CP_Color_Create(5, 12, 22, 255)
-#define COL_GREEN CP_Color_Create(124, 224, 63, 255)
-#define COL_RED CP_Color_Create(230, 40, 40, 255)
 #define COL_WHITE CP_Color_Create(255, 255, 255, 255)
+#define COL_RED CP_Color_Create(230, 40, 40, 255)
+#define COL_YELLOW CP_Color_Create(255, 190, 60, 255)
+#define COL_GREEN CP_Color_Create(124, 224, 63, 255)
+#define COL_PURPLE CP_Color_Create(180, 120, 255, 255)
 
 #endif

@@ -83,6 +83,7 @@ void Mode_Selection_Init(void)
 
     /* Load custom cursor */
     levelCursor = CP_Image_Load("Assets/curDefault.bmp");
+    CP_Settings_ImageMode(CP_POSITION_CORNER);
 }
 
 void Mode_Selection_Update(void)
@@ -122,7 +123,7 @@ void Mode_Selection_Update(void)
         centerX, 490.0f,
         MODE_WIDTH, MODE_HEIGHT,
         "RUSH",
-        CP_Color_Create(255, 190, 60, 255)
+        COL_YELLOW
     );
 
     /* TRICK */
@@ -130,7 +131,7 @@ void Mode_Selection_Update(void)
         centerX, 640.0f,
         MODE_WIDTH, MODE_HEIGHT,
         "TRICK",
-        CP_Color_Create(180, 120, 255, 255)
+        COL_PURPLE
     );
 
     /* BACK */
@@ -177,6 +178,7 @@ void Level_Selection_Init(void)
 
     /* Load custom cursor */
     levelCursor = CP_Image_Load("Assets/curDefault.bmp");
+    CP_Settings_ImageMode(CP_POSITION_CORNER);
 }
 
 void Level_Selection_Update(void)

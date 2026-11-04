@@ -69,23 +69,16 @@ static void ApplyCircleEffect(CircleTarget* circle)
     case CIRCLE_LOSE_POINTS:
         player.points -= circle->pointValue;
 
-        if (player.points < 0)
-        {
-            player.points = 0;
-        }
+        if (player.points < 0) { player.points = 0; }
         break;
 
     case CIRCLE_LOSE_HEART:
-        if (player.hearts > 0)
-        {
-            player.hearts--;
-        }
+        if (player.hearts > 0) { player.hearts--; }
         break;
+
     case CIRCLE_LOSE_TIME:
         player.timeRemaining -= 3;
-        if (player.timeRemaining < 0) {
-            player.timeRemaining = 0;
-        }
+        if (player.timeRemaining < 0) { player.timeRemaining = 0; }
         break;
 
     default:
@@ -99,22 +92,13 @@ static void ApplyCircleEffect(CircleTarget* circle)
 static int CheckStatus(int target, const Player* player)
 {
     // no hearts so lose
-    if (player->hearts <= 0)
-    {
-        return -1;
-    }
+    if (player->hearts <= 0) return -1;
 
     // reached points so win
-    if (player->points >= target)
-    {
-        return 1;
-    }
+    if (player->points >= target) return 1;
 
     // no time so lose
-    if (player->timeRemaining <= 0.0f)
-    {
-        return -1;
-    }
+    if (player->timeRemaining <= 0.0f) return -1;
 
     //default
     return 0;
@@ -137,23 +121,10 @@ static int CreateRandomCircle(void)
             int randomNum = rand() % 100;
             circles[i].pointValue =0;
 
-            if (randomNum < 65)
-            {
-                category = CATEGORY_NORMAL;
-            }
-            else if (randomNum < 80)
-            {
-                category = CATEGORY_PENALTY;
-            }
-            else if (randomNum < 90)
-            {
-                category = CATEGORY_BONUS;
-            }
-            else
-            {
-                category = CATEGORY_DEBUFF;
-            }
-
+            if (randomNum < 65) category = CATEGORY_NORMAL;
+            else if (randomNum < 80) category = CATEGORY_PENALTY;
+            else if (randomNum < 90) category = CATEGORY_BONUS;
+            else category = CATEGORY_DEBUFF;
 
             CircleType type = CIRCLE_NORMAL;
 
@@ -206,8 +177,6 @@ static int CreateRandomCircle(void)
                     windowHeight - radius //bottom
                 );
 
-            
-
             // random direction + random speed
             float angle = CP_Random_RangeFloat(0.0f, 2.0f * 3.14159265f);
             float speed = CP_Random_RangeFloat(circleMinSpeed, circleMaxSpeed);
@@ -228,14 +197,7 @@ static void SetupLevelDifficulty(void)
     int level = selectedLevel;
 
     /* Keep level between 1 and 5 */
-    if (level < 1)
-    {
-        level = 1;
-    }
-    else if (level > 5)
-    {
-        level = 5;
-    }
+    if (level < 1) level = 1; else if (level > 5) level = 5;
 
     /* Default settings */
     circleScale = 1.5f;
@@ -289,8 +251,6 @@ static void UpdateCircles(float dt)
     // move + bounce off screen edges
     for (int i = 0; i < MAX_CIRCLES; i++)
     {
-        if (!circles[i].isActive) continue;
-
         if (!circles[i].isActive) continue;
 
         //decreasing time for circles
@@ -437,10 +397,7 @@ static void DrawResultScreen(void)
     );
 
     CP_Font_Set(gameFont);
-    CP_Settings_TextAlignment(
-        CP_TEXT_ALIGN_H_CENTER,
-        CP_TEXT_ALIGN_V_MIDDLE
-    );
+    CP_Settings_TextAlignment( CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE );
 
     // Display win/lose
     CP_Settings_TextSize(120.0f);
@@ -475,11 +432,8 @@ static void DrawResultScreen(void)
     CP_Settings_Stroke(COL_GREEN);
     CP_Settings_StrokeWeight(hovered ? 5.0f : 3.0f);
 
-    CP_Settings_Fill(
-        hovered ?
-        CP_Color_Create(30, 90, 65, 255) :
-        CP_Color_Create(8, 18, 30, 255)
-    );
+    // change to the hover style in levels.c / mainmenu.c later
+    CP_Settings_Fill(hovered ? CP_Color_Create(30, 90, 65, 255) : CP_Color_Create(8, 18, 30, 255) );
 
     CP_Graphics_DrawRect(
         buttonX,
@@ -545,11 +499,7 @@ void Game_Init(void)
     /* Start spawning immediately */
     spawnTimer = 0.0f;
 
-    for (int i = 0; i < MAX_CIRCLES; i++)
-    {
-        circles[i].isActive = 0;
-    }
-
+    for (int i = 0; i < MAX_CIRCLES; circles[i].isActive = 0, i++);
 }
 
 
@@ -630,22 +580,18 @@ void Game_Update(void)
         }
     }
 
-    //HUD
+    // HUD
     DrawHUD();
 
-    //screen for win or lose.
+    // screen for win or lose
     if (gameStatus == GAME_WIN || gameStatus == GAME_LOSE)
     {
         DrawResultScreen();
     }
 
-    //crosshair/ingamecursor
+    // crosshair/in-game cursor
     DrawCursor(crosshair);
 }
-
-
-
-
 
 void Game_Exit(void) {
     CP_Font_Free(gameFont);
