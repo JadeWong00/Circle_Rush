@@ -31,22 +31,6 @@ CP_Color WithAlpha(CP_Color c, int a)
 {
 	return CP_Color_Create(c.r, c.g, c.b, (unsigned char)a);
 }
-
-void DrawButton(float x, float y, const char* label, CP_Color color, int hovered)
-{
-	// PANEL
-	CP_Settings_StrokeWeight(hovered ? 5.0f : 3.0f);
-	CP_Settings_Stroke(color);                    
-	CP_Settings_Fill(hovered ? WithAlpha(color, 90) : CP_Color_Create(8, 18, 30, 255));
-	CP_Graphics_DrawRect(x, y, BUTTON_WIDTH, BUTTON_HEIGHT);
-
-	// LABEL
-	CP_Settings_NoStroke();
-	CP_Settings_Fill(hovered ? COL_WHITE : color);
-	CP_Settings_TextSize(75.0f);
-	CP_Font_DrawText(label, x, y);
-}
-
 // -----------------------------------------------------------------------
 
 void Main_Menu_Init(void)
@@ -88,11 +72,9 @@ void Main_Menu_Update(void)
 	CP_Font_DrawText(GAME_TITLE, center_x, h * 0.24f);
 
 	// --- BUTTONS ---
-	play_hover = IsAreaClicked(play_x, play_y, BUTTON_WIDTH, BUTTON_HEIGHT, mouse_x, mouse_y);
-	exit_hover = IsAreaClicked(exit_x, exit_y, BUTTON_WIDTH, BUTTON_HEIGHT, mouse_x, mouse_y);
 
-	DrawButton(play_x, play_y, "PLAY", COL_GREEN, play_hover);
-	DrawButton(exit_x, exit_y, "EXIT", COL_RED, exit_hover);
+	play_hover = DrawButton(play_x, play_y, BUTTON_WIDTH, BUTTON_HEIGHT, "PLAY", COL_GREEN);
+	exit_hover = DrawButton(exit_x, exit_y, BUTTON_WIDTH, BUTTON_HEIGHT, "EXIT", COL_RED);
 
 	// --- CURSOR ---
 	DrawCursor(cursor_default);

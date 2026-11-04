@@ -27,6 +27,48 @@ int IsAreaClicked(float area_center_x, float area_center_y, float area_width, fl
 	return 0;
 }
 
+
+
+
+int DrawButton(float x, float y, float width, float height,
+    const char* label, CP_Color color)
+{
+    float mouseX = CP_Input_GetMouseX();
+    float mouseY = CP_Input_GetMouseY();
+
+    int hovered = IsAreaClicked(
+        x, y, width, height, mouseX, mouseY
+    );
+
+    CP_Settings_RectMode(CP_POSITION_CENTER);
+    CP_Settings_TextAlignment(
+        CP_TEXT_ALIGN_H_CENTER,
+        CP_TEXT_ALIGN_V_MIDDLE
+    );
+
+    // Border
+    CP_Settings_StrokeWeight(hovered ? 5.0f : 3.0f);
+    CP_Settings_Stroke(color);
+
+    // Background
+    CP_Settings_Fill(
+        hovered ?
+        CP_Color_Create(color.r, color.g, color.b, 90) :
+        CP_Color_Create(8, 18, 30, 255)
+    );
+
+    CP_Graphics_DrawRect(x, y, width, height);
+
+    // Text
+    CP_Settings_NoStroke();
+    CP_Settings_Fill(hovered ? COL_WHITE : color);
+    CP_Settings_TextSize(75.0f);
+    CP_Font_DrawText(label, x, y);
+
+    return hovered;
+}
+
+
 int FindClickedCircle(CircleTarget circleArray[], int arraySize, float mouseX, float mouseY)
 {
     for (int i = 0; i < arraySize; i++)

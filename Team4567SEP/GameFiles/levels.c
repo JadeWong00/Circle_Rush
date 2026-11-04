@@ -39,38 +39,6 @@ static CP_Color WithAlpha(CP_Color color, int alpha)
    return CP_Color_Create(color.r, color.g, color.b, (unsigned char)alpha);
 }
 
-/*same hover style as Main Menu buttons.*/
-static int DrawSelectionButton(
-    float x,
-    float y,
-    float width,
-    float height,
-    const char* label,
-    CP_Color color)
-{
-    float mouseX = CP_Input_GetMouseX();
-    float mouseY = CP_Input_GetMouseY();
-
-    int hovered = IsAreaClicked(x, y, width, height, mouseX, mouseY);
-
-    /* Border */
-    CP_Settings_StrokeWeight(hovered ? 5.0f : 3.0f);
-    CP_Settings_Stroke(color);
-
-    /* Background - same as Main Menu */
-    CP_Settings_Fill(hovered ? WithAlpha(color, 90) : CP_Color_Create(8, 18, 30, 255));
-    CP_Graphics_DrawRect(x, y, width, height);
-
-    /* Text - same as Main Menu */
-    CP_Settings_NoStroke();
-    CP_Settings_Fill(hovered ? COL_WHITE : color);
-
-    CP_Settings_TextSize(75.0f);
-
-    CP_Font_DrawText(label, x, y);
-
-    return hovered;
-}
 
 /* MODE SELECTION */
 
@@ -111,7 +79,7 @@ void Mode_Selection_Update(void)
     CP_Font_DrawText("SELECT MODE",centerX, 150.0f);
 
     /* AIM */
-    aimHover = DrawSelectionButton(
+    aimHover = DrawButton(
         centerX, 340.0f,
         MODE_WIDTH, MODE_HEIGHT,
         "AIM",
@@ -119,7 +87,7 @@ void Mode_Selection_Update(void)
     );
 
     /* RUSH */
-    rushHover = DrawSelectionButton(
+    rushHover = DrawButton(
         centerX, 490.0f,
         MODE_WIDTH, MODE_HEIGHT,
         "RUSH",
@@ -127,7 +95,7 @@ void Mode_Selection_Update(void)
     );
 
     /* TRICK */
-    trickHover = DrawSelectionButton(
+    trickHover = DrawButton(
         centerX, 640.0f,
         MODE_WIDTH, MODE_HEIGHT,
         "TRICK",
@@ -135,7 +103,7 @@ void Mode_Selection_Update(void)
     );
 
     /* BACK */
-    backHover = DrawSelectionButton(
+    backHover = DrawButton(
         150.0f, 805.0f,
         BACK_WIDTH, BACK_HEIGHT,
         "BACK",
@@ -221,7 +189,7 @@ void Level_Selection_Update(void)
 
         snprintf(levelText,sizeof(levelText),"%d", i + 1);
 
-        hovered[i] = DrawSelectionButton(
+        hovered[i] = DrawButton(
             x, 450.0f,
             LEVEL_WIDTH,
             LEVEL_HEIGHT,
@@ -231,7 +199,7 @@ void Level_Selection_Update(void)
     }
 
     /* BACK */
-    backHover = DrawSelectionButton(
+    backHover = DrawButton(
         150.0f, 805.0f,
         BACK_WIDTH, BACK_HEIGHT,
         "BACK",

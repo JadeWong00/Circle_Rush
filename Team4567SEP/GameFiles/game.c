@@ -22,6 +22,7 @@ CP_Image crosshair;
 float spawnTimer;
 #define MAX_CIRCLES 10
 #define CIRCLE_CATEGORY_COUNT 4
+#define HUD_HEIGHT 90.0f
 /* Level difficulty settings */
 static float circleScale = 1.5f;
 static float circleMinSpeed = 100.0f;
@@ -31,6 +32,9 @@ static int targetScore = 300;
 static float levelTimeLimit = 60.0f;
 static GameStatus gameStatus = GAME_PLAYING;
 static float tScaler = 1.0f;
+
+static float timeChanger = 3.0f;
+
 
 float circleVelX[MAX_CIRCLES];
 float circleVelY[MAX_CIRCLES];
@@ -57,7 +61,9 @@ static const CircleType debuffTypes[] = {
     CIRCLE_INVERTED_MOUSE,
     CIRCLE_COLOR_BLIND
 };
+
 //not finished yet (buffs + debuffs req)
+
 static void ApplyCircleEffect(CircleTarget* circle)
 {
     switch (circle->type)
@@ -77,7 +83,7 @@ static void ApplyCircleEffect(CircleTarget* circle)
         break;
 
     case CIRCLE_LOSE_TIME:
-        player.timeRemaining -= 3;
+        player.timeRemaining -= timeChanger;
         if (player.timeRemaining < 0) { player.timeRemaining = 0; }
         break;
 
@@ -173,8 +179,8 @@ static int CreateRandomCircle(void)
 
             circles[i].positionY =
                 CP_Random_RangeFloat(
-                    radius,//top
-                    windowHeight - radius //bottom
+                    HUD_HEIGHT + radius, //hud size there for consideration
+                    windowHeight - radius
                 );
 
             // random direction + random speed
@@ -279,9 +285,9 @@ static void UpdateCircles(float dt)
             circleVelX[i] = -fabsf(circleVelX[i]);
         }
 
-        if (circles[i].positionY < r)
+        if (circles[i].positionY < HUD_HEIGHT + r)
         {
-            circles[i].positionY = r;
+            circles[i].positionY = HUD_HEIGHT + r;
             circleVelY[i] = fabsf(circleVelY[i]);
         }
         else if (circles[i].positionY > windowHeight - r)
@@ -335,6 +341,22 @@ static void UpdateCircles(float dt)
             }
         }
     }
+    //not necessary but extra check 
+    //for (int i = 0; i < MAX_CIRCLES; i++)
+    //{
+    //    if (!circles[i].isActive)
+    //    {
+    //        continue;
+    //    }
+
+    //    float r = circles[i].radius;
+
+    //    if (circles[i].positionY < HUD_HEIGHT + r)
+    //    {
+    //        circles[i].positionY = HUD_HEIGHT + r;
+    //        circleVelY[i] = fabsf(circleVelY[i]);
+    //    }
+    //}
 }
 
 static void DrawHUD(void)
@@ -342,41 +364,60 @@ static void DrawHUD(void)
     char text[64];
     const char* modeName = "AIM";
 
+    float windowWidth = (float)CP_System_GetWindowWidth();
+    float spacing = windowWidth / 6.0f;
+    float y = HUD_HEIGHT/2;
+
+    // HUD background
+    CP_Settings_RectMode(CP_POSITION_CENTER);
+    CP_Settings_NoStroke();
+    CP_Settings_Fill(CP_Color_Create(8, 18, 30, 220));
+
+    CP_Graphics_DrawRect(windowWidth / 2.0f, y,
+        windowWidth, HUD_HEIGHT);
+
+    // Font settings
     CP_Font_Set(gameFont);
-    CP_Settings_TextSize(36.0f);
-    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
-    
+    CP_Settings_TextSize(30.0f);
+    CP_Settings_TextAlignment(
+        CP_TEXT_ALIGN_H_CENTER,
+        CP_TEXT_ALIGN_V_MIDDLE
+    );
+
     CP_Settings_NoStroke();
     CP_Settings_Fill(COL_WHITE);
 
-    snprintf(text,sizeof(text),"Time: %d",(int)ceilf(player.timeRemaining));
-    CP_Font_DrawText(text, 20.0f, 20.0f);
+    // Time
+    snprintf(text, sizeof(text), "Time: %d",
+        (int)ceilf(player.timeRemaining));
+    CP_Font_DrawText(text, spacing * 0.5f, y);
 
+    // Points
     snprintf(text, sizeof(text), "Points: %d", player.points);
-    CP_Font_DrawText(text, 20.0f, 65.0f);
+    CP_Font_DrawText(text, spacing * 1.5f, y);
 
+    // Hearts
     snprintf(text, sizeof(text), "Hearts: %d", player.hearts);
-    CP_Font_DrawText(text, 20.0f, 110.0f);
+    CP_Font_DrawText(text, spacing * 2.5f, y);
 
-    /* Determine selected game mode */
-    if (selectedMode == MODE_AIM) modeName = "AIM";
-    else if (selectedMode == MODE_RUSH) modeName = "RUSH";
-    else if (selectedMode == MODE_TRICK) modeName = "TRICK";
+    //Mode
+    if (selectedMode == MODE_RUSH)
+        modeName = "RUSH";
+    else if (selectedMode == MODE_TRICK)
+        modeName = "TRICK";
 
-    /* Display selected mode */
+    // Mode
     snprintf(text, sizeof(text), "Mode: %s", modeName);
+    CP_Font_DrawText(text, spacing * 3.5f, y);
 
-    CP_Font_DrawText(text, 20.0f, 155.0f);
-
-    /* Display selected level */
+    // Level
     snprintf(text, sizeof(text), "Level: %d", selectedLevel);
+    CP_Font_DrawText(text, spacing * 4.5f, y);
 
-    /* Display target score */
+    // Target
     snprintf(text, sizeof(text), "Target: %d", targetScore);
-
-    CP_Font_DrawText(text, 20.0f, 245.0f);
+    CP_Font_DrawText(text, spacing * 5.5f, y);
 }
-
 
 
 static void DrawResultScreen(void)
@@ -465,8 +506,6 @@ static void DrawResultScreen(void)
 }
 
 
-
-
 void Game_Init(void)
 {
     gameStatus = GAME_PLAYING;
@@ -499,7 +538,9 @@ void Game_Init(void)
     /* Start spawning immediately */
     spawnTimer = 0.0f;
 
-    for (int i = 0; i < MAX_CIRCLES; circles[i].isActive = 0, i++);
+    for (int i = 0; i < MAX_CIRCLES; i++) {
+        circles[i].isActive = 0;
+    }
 }
 
 
@@ -555,15 +596,19 @@ void Game_Update(void)
         if (status == 1)
         {
             gameStatus = GAME_WIN;
-            printf("YOU WIN!\n");
+            //printf("YOU WIN!\n");
         }
         else if (status == -1)
         {
             gameStatus = GAME_LOSE;
-            printf("YOU LOSE!\n");
+            //printf("YOU LOSE!\n");
         }
     }
+    else if (gameStatus == GAME_PAUSED) {
+        //Giselle add pause menu and features
+    }
 
+    
     //circle gene
     for (int i = 0; i < MAX_CIRCLES; i++)
     {

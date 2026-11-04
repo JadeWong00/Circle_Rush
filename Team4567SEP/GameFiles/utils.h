@@ -21,6 +21,9 @@ int FindClickedCircle(CircleTarget circleArray[], int arraySize, float mouseX, f
 // draws cursor image at cursor x,y position at half of image width and height.
 void DrawCursor(CP_Image cursor);
 
+int DrawButton(float x, float y, float width, float height,
+    const char* label, CP_Color color);
+
 // --- THEME COLOURS ---
 #define COL_BG CP_Color_Create(5, 12, 22, 255)
 #define COL_WHITE CP_Color_Create(255, 255, 255, 255)
