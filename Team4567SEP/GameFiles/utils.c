@@ -27,8 +27,11 @@ int IsAreaClicked(float area_center_x, float area_center_y, float area_width, fl
 	return 0;
 }
 
-
-
+//LOWER OPACITY WHEN HOVERED
+CP_Color WithAlpha(CP_Color c, int a)
+{
+    return CP_Color_Create(c.r, c.g, c.b, (unsigned char)a);
+}
 
 int DrawButton(float x, float y, float width, float height,
     const char* label, CP_Color color)

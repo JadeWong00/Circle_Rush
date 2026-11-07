@@ -26,13 +26,6 @@ CP_Image cursor_default;
 
 // -----------------------------------------------------------------------
 
-//LOWER OPACITY WHEN HOVERED
-CP_Color WithAlpha(CP_Color c, int a) 
-{
-	return CP_Color_Create(c.r, c.g, c.b, (unsigned char)a);
-}
-// -----------------------------------------------------------------------
-
 void Main_Menu_Init(void)
 {
 	myFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");

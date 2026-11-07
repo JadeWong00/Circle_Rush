@@ -33,13 +33,6 @@ static CP_Font levelFont;
 /* Custom cursor */
 static CP_Image levelCursor;
 
-/* Apply transparency to a colour */
-static CP_Color WithAlpha(CP_Color color, int alpha)
-{
-   return CP_Color_Create(color.r, color.g, color.b, (unsigned char)alpha);
-}
-
-
 /* MODE SELECTION */
 
 void Mode_Selection_Init(void)

@@ -378,7 +378,7 @@ static void DrawHUD(void)
 
     // Font settings
     CP_Font_Set(gameFont);
-    CP_Settings_TextSize(30.0f);
+    CP_Settings_TextSize(50.0f);
     CP_Settings_TextAlignment(
         CP_TEXT_ALIGN_H_CENTER,
         CP_TEXT_ALIGN_V_MIDDLE
@@ -460,6 +460,15 @@ static void DrawResultScreen(void)
     float buttonWidth = 350.0f;
     float buttonHeight = 90.0f;
 
+    DrawButton(
+        buttonX,
+        buttonY,
+        buttonWidth,
+        buttonHeight,
+        "BACK TO LEVELS",
+        COL_GREEN
+    );
+
     int hovered = IsAreaClicked(
         buttonX,
         buttonY,
@@ -467,31 +476,6 @@ static void DrawResultScreen(void)
         buttonHeight,
         CP_Input_GetMouseX(),
         CP_Input_GetMouseY()
-    );
-
-    // Draw button
-    CP_Settings_Stroke(COL_GREEN);
-    CP_Settings_StrokeWeight(hovered ? 5.0f : 3.0f);
-
-    // change to the hover style in levels.c / mainmenu.c later
-    CP_Settings_Fill(hovered ? CP_Color_Create(30, 90, 65, 255) : CP_Color_Create(8, 18, 30, 255) );
-
-    CP_Graphics_DrawRect(
-        buttonX,
-        buttonY,
-        buttonWidth,
-        buttonHeight
-    );
-
-    // Button text
-    CP_Settings_NoStroke();
-    CP_Settings_Fill(COL_WHITE);
-    CP_Settings_TextSize(50.0f);
-
-    CP_Font_DrawText(
-        "BACK TO LEVELS",
-        buttonX,
-        buttonY
     );
 
     // Handle click
