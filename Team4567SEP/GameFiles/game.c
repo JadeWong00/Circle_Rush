@@ -18,7 +18,7 @@
 
 Player player;
 CP_Font gameFont;
-CP_Image crosshair;
+CP_Image crosshair, darkCursor;
 float spawnTimer;
 #define MAX_CIRCLES 10
 #define CIRCLE_CATEGORY_COUNT 4
@@ -35,9 +35,10 @@ static float tScaler = 1.0f;
 
 static float timeChanger = 3.0f;
 
-
 float circleVelX[MAX_CIRCLES];
 float circleVelY[MAX_CIRCLES];
+float mouseX, mouseY;
+int darkness, invert;
 
 CP_Image crosshair;
 CP_Image circleImages[CIRCLE_CATEGORY_COUNT];
@@ -85,6 +86,14 @@ static void ApplyCircleEffect(CircleTarget* circle)
     case CIRCLE_LOSE_TIME:
         player.timeRemaining -= timeChanger;
         if (player.timeRemaining < 0) { player.timeRemaining = 0; }
+        break;
+
+    case CIRCLE_INVERTED_MOUSE:
+        invert = !invert;
+        break;
+
+    case CIRCLE_DARKNESS:
+        darkness = !darkness;
         break;
 
     default:
@@ -492,6 +501,9 @@ static void DrawResultScreen(void)
 
 void Game_Init(void)
 {
+    invert = 0;
+    darkness = 0;
+
     gameStatus = GAME_PLAYING;
     circleImages[CATEGORY_NORMAL] =
         CP_Image_Load("Assets/circleNormal.png");
@@ -510,6 +522,7 @@ void Game_Init(void)
     CP_Font_Set(gameFont);
     CP_Settings_ImageMode(CP_POSITION_CENTER);
     crosshair = CP_Image_Load("Assets/crosshair.bmp");
+    darkCursor = CP_Image_Load("Assets/darkCursor.png");
 
     /* Configure selected mode and level */
     SetupLevelDifficulty();
@@ -534,6 +547,12 @@ void Game_Update(void)
     CP_Graphics_ClearBackground(COL_BG);
 
     float dt = CP_System_GetDt();
+
+    // set mouse coordinates
+    mouseX = !invert? CP_Input_GetMouseX() : CP_System_GetWindowWidth() - CP_Input_GetMouseX();
+    mouseY = !invert? CP_Input_GetMouseY() : CP_System_GetWindowHeight() - CP_Input_GetMouseY();
+    mouseX = CP_Math_ClampFloat(mouseX, 0.0f, CP_System_GetWindowWidth());
+    mouseY = CP_Math_ClampFloat(mouseY, 0.0f, CP_System_GetWindowHeight());
 
     //Game status for freeze
     if (gameStatus == GAME_PLAYING)
@@ -564,8 +583,8 @@ void Game_Update(void)
             int clickedIndex = FindClickedCircle(
                 circles,
                 MAX_CIRCLES,
-                CP_Input_GetMouseX(),
-                CP_Input_GetMouseY()
+                mouseX,
+                mouseY
             );
 
             if (clickedIndex != -1)
@@ -609,17 +628,23 @@ void Game_Update(void)
         }
     }
 
-    // HUD
-    DrawHUD();
-
     // screen for win or lose
     if (gameStatus == GAME_WIN || gameStatus == GAME_LOSE)
-    {
+    {   
+        darkness = 0;
+        invert = 0;
+
         DrawResultScreen();
     }
 
-    // crosshair/in-game cursor
-    DrawCursor(crosshair);
+    DrawCursor(
+        !darkness ? crosshair : darkCursor,
+        mouseX,
+        mouseY
+    );
+
+    // HUD
+    DrawHUD();
 }
 
 void Game_Exit(void) {

@@ -18,8 +18,8 @@ int IsAreaClicked(float area_center_x, float area_center_y, float area_width, fl
 
 int FindClickedCircle(CircleTarget circleArray[], int arraySize, float mouseX, float mouseY);
 
-// draws cursor image at cursor x,y position at half of image width and height.
-void DrawCursor(CP_Image cursor);
+// draws cursor image at the x,y mouse coordinates passed to the function.
+void DrawCursor(CP_Image cursor, float mouse_x, float mouse_y);
 
 int DrawButton(float x, float y, float width, float height,
     const char* label, CP_Color color);

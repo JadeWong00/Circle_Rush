@@ -104,7 +104,7 @@ void Mode_Selection_Update(void)
     );
 
     /* Draw custom cursor */
-    DrawCursor(levelCursor);
+    DrawCursor(levelCursor, CP_Input_GetMouseX(), CP_Input_GetMouseY());
 
     /* Handle mouse clicks */
     if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
@@ -200,7 +200,7 @@ void Level_Selection_Update(void)
     );
 
     /* Draw custom cursor */
-    DrawCursor(levelCursor);
+    DrawCursor(levelCursor, CP_Input_GetMouseX(), CP_Input_GetMouseY());
 
     /* Handle mouse clicks */
     if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))

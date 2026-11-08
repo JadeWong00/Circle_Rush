@@ -27,11 +27,11 @@ int IsAreaClicked(float area_center_x, float area_center_y, float area_width, fl
 	return 0;
 }
 
-//LOWER OPACITY WHEN HOVERED
-CP_Color WithAlpha(CP_Color c, int a)
+//LOWER OPACITY WHEN HOVERED - write by giselle
+/*CP_Color WithAlpha(CP_Color c, int a)
 {
     return CP_Color_Create(c.r, c.g, c.b, (unsigned char)a);
-}
+}*/
 
 int DrawButton(float x, float y, float width, float height,
     const char* label, CP_Color color)
@@ -102,6 +102,6 @@ int FindClickedCircle(CircleTarget circleArray[], int arraySize, float mouseX, f
     return -1;
 }
 
-void DrawCursor(CP_Image cursor) {
-     CP_Image_Draw(cursor, CP_Input_GetMouseX(), CP_Input_GetMouseY(), CP_Image_GetWidth(cursor) / 2.0, CP_Image_GetHeight(cursor) / 2.0, 255);
+void DrawCursor(CP_Image cursor, float mouse_x, float mouse_y) {
+     CP_Image_Draw(cursor, mouse_x, mouse_y, CP_Image_GetWidth(cursor), CP_Image_GetHeight(cursor), 255);
  }
