@@ -8,6 +8,7 @@
 // Copyright © 2026 DigiPen, All rights reserved.
 //---------------------------------------------------------
 #include <stdio.h>
+#include <windows.h>
 #include "game.h"
 #include "utils.h"
 #include "cprocessing.h"
@@ -33,13 +34,13 @@ static int targetScore = 300;
 static float levelTimeLimit = 60.0f;
 static GameStatus gameStatus = GAME_PLAYING;
 static float tScaler = 1.0f;
-
+static int debuffCount = 0;
 static float timeChanger = 3.0f;
 
 float circleVelX[MAX_CIRCLES];
 float circleVelY[MAX_CIRCLES];
+static float effectTimer[CIRCLE_TYPE_COUNT];
 float mouseX, mouseY;
-int darkness, invert;
 
 CP_Image crosshair;
 CP_Image circleImages[CIRCLE_CATEGORY_COUNT];
@@ -60,9 +61,74 @@ static const CircleType bonusTypes[] = {
 
 static const CircleType debuffTypes[] = {
     CIRCLE_DARKNESS,
-    CIRCLE_INVERTED_MOUSE,
-    CIRCLE_COLOR_BLIND
+    CIRCLE_INVERTED_MOUSE
 };
+
+//check effect duration
+static int IsEffectActive(CircleType type)
+{
+    return effectTimer[type] > 0.0f;
+}
+
+//start the effect time
+static void StartEffect(CircleType type)
+{
+    float duration = (float)(rand() % 3 + 3);
+
+    effectTimer[type] += duration;
+}
+
+//update time each time
+static void UpdateEffects(float dt)
+{
+    for (int i = 0; i < CIRCLE_TYPE_COUNT; i++)
+    {
+        if (effectTimer[i] > 0.0f)
+        {
+            effectTimer[i] -= dt;
+
+            if (effectTimer[i] < 0.0f)
+            {
+                effectTimer[i] = 0.0f;
+            }
+        }
+    }
+}
+
+
+static void LockMouse(int enabled)
+{
+#ifdef _WIN32
+    if (!enabled)
+    {
+        ClipCursor(NULL);
+        return;
+    }
+
+    HWND window = GetForegroundWindow();
+    RECT rect;
+
+    if (window == NULL || !GetClientRect(window, &rect))
+        return;
+
+    POINT topLeft = { rect.left, rect.top };
+    POINT bottomRight = { rect.right, rect.bottom };
+
+    if (!ClientToScreen(window, &topLeft) ||
+        !ClientToScreen(window, &bottomRight))
+        return;
+
+    RECT bounds = {
+        topLeft.x, topLeft.y,
+        bottomRight.x, bottomRight.y
+    };
+
+    ClipCursor(&bounds);
+#else
+    (void)enabled;
+#endif
+}
+
 
 //not finished yet (buffs + debuffs req)
 
@@ -89,18 +155,14 @@ static void ApplyCircleEffect(CircleTarget* circle)
         if (player.timeRemaining < 0) { player.timeRemaining = 0; }
         break;
 
-    case CIRCLE_INVERTED_MOUSE:
-        invert = !invert;
-        break;
-
+    case CIRCLE_DOUBLE_POINTS:
     case CIRCLE_DARKNESS:
-        darkness = !darkness;
-        break;
-
-    default:
+    case CIRCLE_INVERTED_MOUSE:
+    case CIRCLE_COLOR_BLIND:
+        StartEffect(circle->type);
         break;
     }
-
+    if (CIRCLE_DARKNESS) debuffCount++;
     circle->isActive = 0;
 }
 
@@ -548,9 +610,6 @@ static void DrawPauseMenu(void)
 
 void Game_Init(void)
 {
-    invert = 0;
-    darkness = 0;
-
     gameStatus = GAME_PLAYING;
     circleImages[CATEGORY_NORMAL] =
         CP_Image_Load("Assets/circleNormal.png");
@@ -585,19 +644,25 @@ void Game_Init(void)
     for (int i = 0; i < MAX_CIRCLES; i++) {
         circles[i].isActive = 0;
     }
+
+    for (int i = 0; i < CIRCLE_TYPE_COUNT; i++)
+    {
+        effectTimer[i] = 0.0f;
+    }
 }
 
 
 
 void Game_Update(void)
 {
+    fprintf(stdout, "%d", debuffCount);
     CP_Graphics_ClearBackground(COL_BG);
 
     float dt = CP_System_GetDt();
 
     // set mouse coordinates
-    mouseX = (!invert || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseX() : CP_System_GetWindowWidth() - CP_Input_GetMouseX();
-    mouseY = (!invert || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseY() : CP_System_GetWindowHeight() - CP_Input_GetMouseY();
+    mouseX = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseX() : CP_System_GetWindowWidth() - CP_Input_GetMouseX();
+    mouseY = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseY() : CP_System_GetWindowHeight() - CP_Input_GetMouseY();
     mouseX = CP_Math_ClampFloat(mouseX, 0.0f, CP_System_GetWindowWidth());
     mouseY = CP_Math_ClampFloat(mouseY, 0.0f, CP_System_GetWindowHeight());
 
@@ -611,8 +676,11 @@ void Game_Update(void)
     //Game status for freeze
     if (gameStatus == GAME_PLAYING)
     {
+
         // Update timer
         player.timeRemaining -= dt;
+        //upddate effects
+        UpdateEffects(dt);
 
         if (player.timeRemaining < 0.0f)
         {
@@ -689,9 +757,11 @@ void Game_Update(void)
     {
         DrawPauseMenu();
     }
+    LockMouse(gameStatus == GAME_PLAYING &&
+        CP_System_GetWindowFocus());
 
     DrawCursor(
-        (!darkness || gameStatus != GAME_PLAYING) ? crosshair : darkCursor,
+        (!IsEffectActive(CIRCLE_DARKNESS) || gameStatus != GAME_PLAYING) ? crosshair : darkCursor,
         mouseX,
         mouseY
     );
@@ -701,6 +771,7 @@ void Game_Update(void)
 }
 
 void Game_Exit(void) {
+    LockMouse(0);
     CP_Font_Free(gameFont);
     CP_Image_Free(crosshair);
     CP_Image_Free(darkCursor);

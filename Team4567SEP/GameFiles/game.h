@@ -42,7 +42,8 @@ typedef enum CircleType
     CIRCLE_EXTRA_HEART,
     CIRCLE_DARKNESS,
     CIRCLE_INVERTED_MOUSE,
-    CIRCLE_COLOR_BLIND
+    CIRCLE_COLOR_BLIND,
+    CIRCLE_TYPE_COUNT //always keep last
 } CircleType;
 
 typedef struct CircleTarget
@@ -66,5 +67,11 @@ typedef enum GameStatus
     GAME_LOSE,
     GAME_PAUSED
 } GameStatus;
+
+typedef struct {
+    float timeRemaining;
+    CircleType type;
+}TimedEffect;
+
 
 #endif
