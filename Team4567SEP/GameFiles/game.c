@@ -15,6 +15,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "levels.h"
+#include "mainMenu.h"
 
 Player player;
 CP_Font gameFont;
@@ -498,6 +499,52 @@ static void DrawResultScreen(void)
     }
 }
 
+static void DrawPauseMenu(void)
+{
+    float centerX = CP_System_GetWindowWidth() / 2.0f;
+    float centerY = CP_System_GetWindowHeight() / 2.0f;
+    float buttonWidth = 500.0f;
+    float buttonHeight = 90.0f;
+
+    //Darken screen
+    CP_Settings_RectMode(CP_POSITION_CENTER);
+    CP_Settings_NoStroke();
+    CP_Settings_Fill(CP_Color_Create(0, 0, 0, 180));
+    CP_Graphics_DrawRect(centerX, centerY,
+        (float)CP_System_GetWindowWidth(),
+        (float)CP_System_GetWindowHeight());
+
+    CP_Font_Set(gameFont);
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+    CP_Settings_TextSize(120.0f);
+    CP_Settings_Fill(COL_WHITE);
+    CP_Font_DrawText("PAUSED", centerX, centerY - 150.0f);
+
+    float resumeY = centerY + 20.0f;
+    float menuY = centerY + 140.0f;
+
+    DrawButton(centerX, resumeY, buttonWidth, buttonHeight, "RESUME", COL_GREEN);
+    DrawButton(centerX, menuY, buttonWidth, buttonHeight, "RETURN TO MAIN MENU", COL_RED);
+
+    float mx = CP_Input_GetMouseX();
+    float my = CP_Input_GetMouseY();
+
+    if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
+    {
+        if (IsAreaClicked(centerX, resumeY, buttonWidth, buttonHeight, mx, my))
+        {
+            gameStatus = GAME_PLAYING;
+        }
+        else if (IsAreaClicked(centerX, menuY, buttonWidth, buttonHeight, mx, my))
+        {
+            CP_Engine_SetNextGameState(
+                Main_Menu_Init,
+                Main_Menu_Update,
+                Main_Menu_Exit
+            );
+        }
+    }
+}
 
 void Game_Init(void)
 {
@@ -554,6 +601,20 @@ void Game_Update(void)
     mouseX = CP_Math_ClampFloat(mouseX, 0.0f, CP_System_GetWindowWidth());
     mouseY = CP_Math_ClampFloat(mouseY, 0.0f, CP_System_GetWindowHeight());
 
+    //pause game
+    if (CP_Input_KeyTriggered(KEY_ESCAPE))
+    {
+        if (gameStatus == GAME_PLAYING)      gameStatus = GAME_PAUSED;
+        else if (gameStatus == GAME_PAUSED)  gameStatus = GAME_PLAYING;
+    }
+
+    //ignore mouse inversion while paused
+    if (gameStatus == GAME_PAUSED)
+    {
+        mouseX = CP_Input_GetMouseX();
+        mouseY = CP_Input_GetMouseY();
+    }
+
     //Game status for freeze
     if (gameStatus == GAME_PLAYING)
     {
@@ -605,10 +666,7 @@ void Game_Update(void)
         {
             gameStatus = GAME_LOSE;
             //printf("YOU LOSE!\n");
-        }
-    }
-    else if (gameStatus == GAME_PAUSED) {
-        //Giselle add pause menu and features
+        }  
     }
 
     
@@ -635,6 +693,11 @@ void Game_Update(void)
         invert = 0;
 
         DrawResultScreen();
+    }
+
+    if (gameStatus == GAME_PAUSED)
+    {
+        DrawPauseMenu();
     }
 
     DrawCursor(
