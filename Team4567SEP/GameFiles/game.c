@@ -34,8 +34,9 @@ static int targetScore = 300;
 static float levelTimeLimit = 60.0f;
 static GameStatus gameStatus = GAME_PLAYING;
 static float tScaler = 1.0f;
-static int debuffCount = 0;
 static float timeChanger = 3.0f;
+
+static float multiplier = 1.0f;
 
 float circleVelX[MAX_CIRCLES];
 float circleVelY[MAX_CIRCLES];
@@ -54,14 +55,16 @@ static const CircleType penaltyTypes[] = {
 };
 
 static const CircleType bonusTypes[] = {
-    CIRCLE_TIME_BUFF,
-    CIRCLE_DOUBLE_POINTS,
-    CIRCLE_EXTRA_HEART
+    //CIRCLE_TIME_BUFF,
+    CIRCLE_DOUBLE_POINTS
+    //CIRCLE_EXTRA_HEART
 };
 
 static const CircleType debuffTypes[] = {
     CIRCLE_DARKNESS,
-    CIRCLE_INVERTED_MOUSE
+    CIRCLE_INVERTED_MOUSE,
+    CIRCLE_LESS_POINTS
+
 };
 
 //check effect duration
@@ -74,7 +77,6 @@ static int IsEffectActive(CircleType type)
 static void StartEffect(CircleType type)
 {
     float duration = (float)(rand() % 3 + 3);
-
     effectTimer[type] += duration;
 }
 
@@ -137,7 +139,33 @@ static void ApplyCircleEffect(CircleTarget* circle)
     switch (circle->type)
     {
     case CIRCLE_NORMAL:
-        player.points += circle->pointValue;
+    {
+        float multiplier = 1.0f;
+
+        if (IsEffectActive(CIRCLE_DOUBLE_POINTS))
+        {
+            multiplier *= 2.0f;
+        }
+
+        if (IsEffectActive(CIRCLE_LESS_POINTS))
+        {
+            multiplier *= 0.5f;
+        }
+
+        player.points += (int)(circle->pointValue * multiplier);
+        break;
+    }
+    /*
+    CIRCLE_TIME_BUFF,
+CIRCLE_DOUBLE_POINTS,
+CIRCLE_EXTRA_HEART
+*/
+    case CIRCLE_TIME_BUFF:
+        player.timeRemaining += timeChanger;
+        break;
+
+    case CIRCLE_EXTRA_HEART:
+        if (player.hearts < 5) { player.hearts++; }
         break;
 
     case CIRCLE_LOSE_POINTS:
@@ -145,7 +173,6 @@ static void ApplyCircleEffect(CircleTarget* circle)
 
         if (player.points < 0) { player.points = 0; }
         break;
-
     case CIRCLE_LOSE_HEART:
         if (player.hearts > 0) { player.hearts--; }
         break;
@@ -156,13 +183,13 @@ static void ApplyCircleEffect(CircleTarget* circle)
         break;
 
     case CIRCLE_DOUBLE_POINTS:
+    case CIRCLE_LESS_POINTS:
     case CIRCLE_DARKNESS:
     case CIRCLE_INVERTED_MOUSE:
     case CIRCLE_COLOR_BLIND:
         StartEffect(circle->type);
         break;
     }
-    if (CIRCLE_DARKNESS) debuffCount++;
     circle->isActive = 0;
 }
 
@@ -210,7 +237,7 @@ static int CreateRandomCircle(void)
             {
             case CATEGORY_NORMAL:
                 type = CIRCLE_NORMAL;
-                circles[i].pointValue = rand() % 100 + 1;
+                circles[i].pointValue = rand() % 80 + 1;
                 break;
 
             case CATEGORY_PENALTY:
@@ -218,7 +245,7 @@ static int CreateRandomCircle(void)
                     penaltyTypes,
                     sizeof(penaltyTypes) / sizeof(penaltyTypes[0])
                 );
-                circles[i].pointValue = rand() % 100 + 1;
+                circles[i].pointValue = rand() % 80 + 1;
                 break;
 
             case CATEGORY_BONUS:
@@ -571,7 +598,7 @@ static void DrawPauseMenu(void)
     //Darken screen
     CP_Settings_RectMode(CP_POSITION_CENTER);
     CP_Settings_NoStroke();
-    CP_Settings_Fill(CP_Color_Create(0, 0, 0, 180));
+    CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
     CP_Graphics_DrawRect(centerX, centerY,
         (float)CP_System_GetWindowWidth(),
         (float)CP_System_GetWindowHeight());
@@ -655,7 +682,6 @@ void Game_Init(void)
 
 void Game_Update(void)
 {
-    fprintf(stdout, "%d", debuffCount);
     CP_Graphics_ClearBackground(COL_BG);
 
     float dt = CP_System_GetDt();
