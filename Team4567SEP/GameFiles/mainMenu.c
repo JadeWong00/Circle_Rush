@@ -37,6 +37,7 @@ void Main_Menu_Init(void)
 
 void Main_Menu_Update(void)
 {
+	LockMouse(CP_System_GetWindowFocus());
 	float w = (float)CP_System_GetWindowWidth();
 	float h = (float)CP_System_GetWindowHeight();
 
@@ -88,6 +89,7 @@ void Main_Menu_Update(void)
 
 void Main_Menu_Exit(void)
 {
+	LockMouse(0);
 	CP_Font_Free(myFont);
 	CP_Image_Free(cursorDefault);
 }

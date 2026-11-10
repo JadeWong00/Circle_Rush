@@ -105,3 +105,36 @@ int FindClickedCircle(CircleTarget circleArray[], int arraySize, float mouseX, f
 void DrawCursor(CP_Image cursor, float mouse_x, float mouse_y) {
      CP_Image_Draw(cursor, mouse_x, mouse_y, CP_Image_GetWidth(cursor), CP_Image_GetHeight(cursor), 255);
  }
+
+void LockMouse(int enabled)
+{
+#ifdef _WIN32
+    if (!enabled)
+    {
+        ClipCursor(NULL);
+        return;
+    }
+
+    HWND window = GetForegroundWindow();
+    RECT rect;
+
+    if (window == NULL || !GetClientRect(window, &rect))
+        return;
+
+    POINT topLeft = { rect.left, rect.top };
+    POINT bottomRight = { rect.right, rect.bottom };
+
+    if (!ClientToScreen(window, &topLeft) ||
+        !ClientToScreen(window, &bottomRight))
+        return;
+
+    RECT bounds = {
+        topLeft.x, topLeft.y,
+        bottomRight.x, bottomRight.y
+    };
+
+    ClipCursor(&bounds);
+#else
+    (void)enabled;
+#endif
+}

@@ -24,6 +24,8 @@ void DrawCursor(CP_Image cursor, float mouse_x, float mouse_y);
 int DrawButton(float x, float y, float width, float height,
     const char* label, CP_Color color);
 
+void LockMouse(int enabled);
+
 // --- THEME COLOURS ---
 #define COL_BG CP_Color_Create(5, 12, 22, 255)
 #define COL_WHITE CP_Color_Create(255, 255, 255, 255)

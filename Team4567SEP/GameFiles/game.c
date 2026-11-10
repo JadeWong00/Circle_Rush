@@ -519,12 +519,27 @@ static void DrawHUD(void)
 }
 
 
+
 static void DrawResultScreen(void)
 {
     float centerX = CP_System_GetWindowWidth() / 2.0f;
     float centerY = CP_System_GetWindowHeight() / 2.0f;
 
-    // Darken the frozen gameplay background
+    float buttonY = centerY + 170.0f;
+    float buttonWidth = 310.0f;
+    float buttonHeight = 90.0f;
+
+    int canNext = (gameStatus == GAME_WIN && selectedLevel < 5);
+
+    float backX = canNext ? centerX - 335.0f : centerX - 167.5f;
+    float retryX = canNext ? centerX : centerX + 167.5f;
+    float nextX = centerX + 335.0f;
+
+    int backHover;
+    int retryHover;
+    int nextHover = 0;
+
+    // Darken background
     CP_Settings_RectMode(CP_POSITION_CENTER);
     CP_Settings_NoStroke();
     CP_Settings_Fill(CP_Color_Create(0, 0, 0, 180));
@@ -537,9 +552,10 @@ static void DrawResultScreen(void)
     );
 
     CP_Font_Set(gameFont);
-    CP_Settings_TextAlignment( CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE );
-
-    // Display win/lose
+    CP_Settings_TextAlignment(
+        CP_TEXT_ALIGN_H_CENTER,
+        CP_TEXT_ALIGN_V_MIDDLE
+    );
     CP_Settings_TextSize(120.0f);
 
     if (gameStatus == GAME_WIN)
@@ -553,38 +569,63 @@ static void DrawResultScreen(void)
         CP_Font_DrawText("YOU LOSE!", centerX, centerY);
     }
 
-    // Back to levels button
-    float buttonX = centerX;
-    float buttonY = centerY + 170.0f;
-    float buttonWidth = 350.0f;
-    float buttonHeight = 90.0f;
-
-    DrawButton(
-        buttonX,
-        buttonY,
-        buttonWidth,
-        buttonHeight,
-        "BACK TO LEVELS",
-        COL_GREEN
+    // Back to level selection
+    backHover = DrawButton(
+        backX, buttonY,
+        buttonWidth, buttonHeight,
+        "BACK TO LEVELS", COL_RED
     );
 
-    int hovered = IsAreaClicked(
-        buttonX,
-        buttonY,
-        buttonWidth,
-        buttonHeight,
-        CP_Input_GetMouseX(),
-        CP_Input_GetMouseY()
+    // Retry current level
+    retryHover = DrawButton(
+        retryX, buttonY,
+        buttonWidth, buttonHeight,
+        "RETRY", COL_YELLOW
     );
 
-    // Handle click
-    if (hovered && CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
+    // Next level (only if player wins and level < 5)
+    if (canNext)
     {
-        CP_Engine_SetNextGameState(
-            Level_Selection_Init,
-            Level_Selection_Update,
-            Level_Selection_Exit
+        nextHover = DrawButton(
+            nextX, buttonY,
+            buttonWidth, buttonHeight,
+            "NEXT LEVEL", COL_GREEN
         );
+    }
+
+    if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
+    {
+        if (backHover)
+        {
+            CP_Engine_SetNextGameState(
+                Level_Selection_Init,
+                Level_Selection_Update,
+                Level_Selection_Exit
+            );
+            return;
+        }
+
+        if (retryHover)
+        {
+            CP_Engine_SetNextGameStateForced(
+                Game_Init,
+                Game_Update,
+                Game_Exit
+            );
+            return;
+        }
+
+        if (canNext && nextHover)
+        {
+            selectedLevel++;
+
+            CP_Engine_SetNextGameStateForced(
+                Game_Init,
+                Game_Update,
+                Game_Exit
+            );
+            return;
+        }
     }
 }
 
