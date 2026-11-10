@@ -596,8 +596,8 @@ void Game_Update(void)
     float dt = CP_System_GetDt();
 
     // set mouse coordinates
-    mouseX = !invert? CP_Input_GetMouseX() : CP_System_GetWindowWidth() - CP_Input_GetMouseX();
-    mouseY = !invert? CP_Input_GetMouseY() : CP_System_GetWindowHeight() - CP_Input_GetMouseY();
+    mouseX = (!invert || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseX() : CP_System_GetWindowWidth() - CP_Input_GetMouseX();
+    mouseY = (!invert || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseY() : CP_System_GetWindowHeight() - CP_Input_GetMouseY();
     mouseX = CP_Math_ClampFloat(mouseX, 0.0f, CP_System_GetWindowWidth());
     mouseY = CP_Math_ClampFloat(mouseY, 0.0f, CP_System_GetWindowHeight());
 
@@ -606,13 +606,6 @@ void Game_Update(void)
     {
         if (gameStatus == GAME_PLAYING)      gameStatus = GAME_PAUSED;
         else if (gameStatus == GAME_PAUSED)  gameStatus = GAME_PLAYING;
-    }
-
-    //ignore mouse inversion while paused
-    if (gameStatus == GAME_PAUSED)
-    {
-        mouseX = CP_Input_GetMouseX();
-        mouseY = CP_Input_GetMouseY();
     }
 
     //Game status for freeze
@@ -689,9 +682,6 @@ void Game_Update(void)
     // screen for win or lose
     if (gameStatus == GAME_WIN || gameStatus == GAME_LOSE)
     {   
-        darkness = 0;
-        invert = 0;
-
         DrawResultScreen();
     }
 
@@ -701,7 +691,7 @@ void Game_Update(void)
     }
 
     DrawCursor(
-        !darkness ? crosshair : darkCursor,
+        (!darkness || gameStatus != GAME_PLAYING) ? crosshair : darkCursor,
         mouseX,
         mouseY
     );
@@ -713,6 +703,7 @@ void Game_Update(void)
 void Game_Exit(void) {
     CP_Font_Free(gameFont);
     CP_Image_Free(crosshair);
+    CP_Image_Free(darkCursor);
     for (int i = 0; i < 4; i++)
     {
         CP_Image_Free(circleImages[i]);
