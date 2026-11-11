@@ -144,7 +144,7 @@ void Level_Selection_Init(void)
 
 void Level_Selection_Update(void)
 {
-    LockMouse(CP_System_GetWindowFocus());
+    //LockMouse(CP_System_GetWindowFocus());
     float centerX = CP_System_GetWindowWidth() / 2.0f;
 
     char title[64];

@@ -8,7 +8,6 @@
 // Copyright © 2026 DigiPen, All rights reserved.
 //---------------------------------------------------------
 #include <stdio.h>
-#include <windows.h>
 #include "game.h"
 #include "utils.h"
 #include "cprocessing.h"
@@ -96,41 +95,6 @@ static void UpdateEffects(float dt)
         }
     }
 }
-
-
-static void LockMouse(int enabled)
-{
-#ifdef _WIN32
-    if (!enabled)
-    {
-        ClipCursor(NULL);
-        return;
-    }
-
-    HWND window = GetForegroundWindow();
-    RECT rect;
-
-    if (window == NULL || !GetClientRect(window, &rect))
-        return;
-
-    POINT topLeft = { rect.left, rect.top };
-    POINT bottomRight = { rect.right, rect.bottom };
-
-    if (!ClientToScreen(window, &topLeft) ||
-        !ClientToScreen(window, &bottomRight))
-        return;
-
-    RECT bounds = {
-        topLeft.x, topLeft.y,
-        bottomRight.x, bottomRight.y
-    };
-
-    ClipCursor(&bounds);
-#else
-    (void)enabled;
-#endif
-}
-
 
 //not finished yet (buffs + debuffs req)
 
@@ -730,8 +694,8 @@ void Game_Update(void)
     // set mouse coordinates
     mouseX = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseX() : CP_System_GetWindowWidth() - CP_Input_GetMouseX();
     mouseY = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseY() : CP_System_GetWindowHeight() - CP_Input_GetMouseY();
-    mouseX = CP_Math_ClampFloat(mouseX, 0.0f, CP_System_GetWindowWidth());
-    mouseY = CP_Math_ClampFloat(mouseY, 0.0f, CP_System_GetWindowHeight());
+    //mouseX = CP_Math_ClampFloat(mouseX, 0.0f, CP_System_GetWindowWidth());
+    //mouseY = CP_Math_ClampFloat(mouseY, 0.0f, CP_System_GetWindowHeight());
 
     //pause game
     if (CP_Input_KeyTriggered(KEY_ESCAPE))

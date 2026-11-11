@@ -37,7 +37,7 @@ void Main_Menu_Init(void)
 
 void Main_Menu_Update(void)
 {
-	LockMouse(CP_System_GetWindowFocus());
+	//LockMouse(CP_System_GetWindowFocus());
 	float w = (float)CP_System_GetWindowWidth();
 	float h = (float)CP_System_GetWindowHeight();
 
