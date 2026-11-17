@@ -24,6 +24,9 @@ float spawnTimer;
 #define MAX_CIRCLES 10
 #define CIRCLE_CATEGORY_COUNT 4
 #define HUD_HEIGHT 90.0f
+#define SHRINK_START_RATIO 0.3f 
+#define MIN_SHRINK_SCALE   0.5f
+
 /* Level difficulty settings */
 static float circleScale = 1.5f;
 static float circleMinSpeed = 100.0f;
@@ -39,6 +42,8 @@ static float multiplier = 1.0f;
 
 float circleVelX[MAX_CIRCLES];
 float circleVelY[MAX_CIRCLES];
+static float circleBaseRadius[MAX_CIRCLES];
+static float circleMaxLife[MAX_CIRCLES];
 static float effectTimer[CIRCLE_TYPE_COUNT];
 float mouseX, mouseY;
 
@@ -231,6 +236,7 @@ static int CreateRandomCircle(void)
             float windowWidth = (float)CP_System_GetWindowWidth();
             float windowHeight = (float)CP_System_GetWindowHeight();
             circles[i].radius = radius;
+            circleBaseRadius[i] = radius;
             circles[i].type = type;
             circles[i].category = category;
 
@@ -252,6 +258,7 @@ static int CreateRandomCircle(void)
             circleVelX[i] = cosf(angle) * speed;
             circleVelY[i] = sinf(angle) * speed;
             circles[i].timeRemaining = (float)(rand() % 5 + 2);
+            circleMaxLife[i] = circles[i].timeRemaining;
             circles[i].isActive = 1;
 
             return i;
@@ -331,6 +338,16 @@ static void UpdateCircles(float dt)
             circles[i].isActive = 0;
             continue;
         }
+        float lifeRatio = circles[i].timeRemaining / circleMaxLife[i];
+        float shrink = 1.0f;
+
+        if (lifeRatio < SHRINK_START_RATIO)
+        {
+            float t = lifeRatio / SHRINK_START_RATIO;
+            shrink = MIN_SHRINK_SCALE + (1.0f - MIN_SHRINK_SCALE) * t;
+        }
+
+        circles[i].radius = circleBaseRadius[i] * shrink;
 
         circles[i].positionX += circleVelX[i] * dt;
         circles[i].positionY += circleVelY[i] * dt;
@@ -396,11 +413,48 @@ static void UpdateCircles(float dt)
                 circles[j].positionX += nx * overlap;
                 circles[j].positionY += ny * overlap;
 
-                // go the opposite direction
-                circleVelX[i] = -circleVelX[i];
-                circleVelY[i] = -circleVelY[i];
-                circleVelX[j] = -circleVelX[j];
-                circleVelY[j] = -circleVelY[j];
+                //velocity components along the collision normal
+                float viN = circleVelX[i] * nx + circleVelY[i] * ny;
+                float vjN = circleVelX[j] * nx + circleVelY[j] * ny;
+                //only bounce if they are moving toward each other
+                if (viN - vjN > 0.0f)
+                {
+                    //note each circle speed before collision
+                    float speedI = sqrtf(circleVelX[i] * circleVelX[i] + circleVelY[i] * circleVelY[i]);
+                    float speedJ = sqrtf(circleVelX[j] * circleVelX[j] + circleVelY[j] * circleVelY[j]);
+
+                    float diff = vjN - viN;
+                    circleVelX[i] += diff * nx;
+                    circleVelY[i] += diff * ny;
+                    circleVelX[j] -= diff * nx;
+                    circleVelY[j] -= diff * ny;
+
+                    //give each circle its original speed before collision
+                    float newSpeedI = sqrtf(circleVelX[i] * circleVelX[i] + circleVelY[i] * circleVelY[i]);
+                    float newSpeedJ = sqrtf(circleVelX[j] * circleVelX[j] + circleVelY[j] * circleVelY[j]);
+
+                    if (newSpeedI > 0.0001f)
+                    {
+                        circleVelX[i] *= speedI / newSpeedI;
+                        circleVelY[i] *= speedI / newSpeedI;
+                    }
+                    else
+                    {
+                        circleVelX[i] = -nx * speedI;
+                        circleVelY[i] = -ny * speedI;
+                    }
+
+                    if (newSpeedJ > 0.0001f)
+                    {
+                        circleVelX[j] *= speedJ / newSpeedJ;
+                        circleVelY[j] *= speedJ / newSpeedJ;
+                    }
+                    else
+                    {
+                        circleVelX[j] = nx * speedJ;
+                        circleVelY[j] = ny * speedJ;
+                    }
+                }
             }
         }
     }
