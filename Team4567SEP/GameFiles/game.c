@@ -27,6 +27,18 @@ float spawnTimer;
 #define SHRINK_START_RATIO 0.3f 
 #define MIN_SHRINK_SCALE   0.5f
 
+#define POINT_DRAIN_INTERVAL 1.0f  
+#define POINT_DRAIN_AMOUNT   1
+
+static float pointDrainTimer = 0.0f;
+
+//the counters for the combo featre
+#define COMBO_STEP       5
+#define COMBO_MULT_STEP  0.5f
+#define COMBO_MAX_MULT   3.0f
+#define COMBO_WINDOW     2.5f
+
+
 /* Level difficulty settings */
 static float circleScale = 1.5f;
 static float circleMinSpeed = 100.0f;
@@ -37,6 +49,8 @@ static float levelTimeLimit = 60.0f;
 static GameStatus gameStatus = GAME_PLAYING;
 static float tScaler = 1.0f;
 static float timeChanger = 3.0f;
+static int   comboCount = 0;
+static float comboTimer = 0.0f;
 
 static float multiplier = 1.0f;
 
@@ -70,6 +84,26 @@ static const CircleType debuffTypes[] = {
     CIRCLE_LESS_POINTS
 
 };
+
+static float GetComboMultiplier(void)
+{
+    float m = 1.0f + (comboCount / COMBO_STEP) * COMBO_MULT_STEP;
+    return (m > COMBO_MAX_MULT) ? COMBO_MAX_MULT : m;
+}
+
+static void UpdateCombo(float dt)
+{
+    if (comboCount > 0)
+    {
+        comboTimer -= dt;
+        if (comboTimer <= 0.0f)
+        {
+            comboCount = 0;
+            comboTimer = 0.0f;
+        }
+    }
+}
+
 
 //check effect duration
 static int IsEffectActive(CircleType type)
@@ -109,7 +143,7 @@ static void ApplyCircleEffect(CircleTarget* circle)
     {
     case CIRCLE_NORMAL:
     {
-        float multiplier = 1.0f;
+        multiplier =  GetComboMultiplier();
 
         if (IsEffectActive(CIRCLE_DOUBLE_POINTS))
         {
@@ -160,6 +194,17 @@ CIRCLE_EXTRA_HEART
         break;
     }
     circle->isActive = 0;
+
+    if (circle->category == CATEGORY_PENALTY || circle->category == CATEGORY_DEBUFF)
+    {
+        comboCount = 0;
+        comboTimer = 0.0f;
+    }
+    else
+    {
+        comboCount++;
+        comboTimer = COMBO_WINDOW;
+    }
 }
 
 
@@ -194,11 +239,22 @@ static int CreateRandomCircle(void)
             CircleCategory category;
             int randomNum = rand() % 100;
             circles[i].pointValue =0;
+            
+            if (selectedMode == MODE_TRICK) {
+                if (randomNum < 65) category = CATEGORY_NORMAL;
+                else if (randomNum < 70) category = CATEGORY_PENALTY;
+                else if (randomNum < 85) category = CATEGORY_BONUS;
+                else category = CATEGORY_DEBUFF;
+            }
+            else {
+                if (randomNum < 65) category = CATEGORY_NORMAL;
+                else if (randomNum < 85) category = CATEGORY_PENALTY;
+                else if (randomNum < 100) category = CATEGORY_BONUS;
+            }
 
-            if (randomNum < 65) category = CATEGORY_NORMAL;
-            else if (randomNum < 80) category = CATEGORY_PENALTY;
-            else if (randomNum < 90) category = CATEGORY_BONUS;
-            else category = CATEGORY_DEBUFF;
+
+
+
 
             CircleType type = CIRCLE_NORMAL;
 
@@ -206,7 +262,8 @@ static int CreateRandomCircle(void)
             {
             case CATEGORY_NORMAL:
                 type = CIRCLE_NORMAL;
-                circles[i].pointValue = rand() % 80 + 1;
+                //circles[i].pointValue = rand() % 80 + 1;
+                circles[i].pointValue = 10;
                 break;
 
             case CATEGORY_PENALTY:
@@ -214,7 +271,7 @@ static int CreateRandomCircle(void)
                     penaltyTypes,
                     sizeof(penaltyTypes) / sizeof(penaltyTypes[0])
                 );
-                circles[i].pointValue = rand() % 80 + 1;
+                circles[i].pointValue = 10;
                 break;
 
             case CATEGORY_BONUS:
@@ -536,7 +593,84 @@ static void DrawHUD(void)
     CP_Font_DrawText(text, spacing * 5.5f, y);
 }
 
+static void DrawCombo(void)
+{
+    if (comboCount < 2) return;
 
+    char text[48];
+    float rx = CP_System_GetWindowWidth() - 20.0f;
+    float y = HUD_HEIGHT + 40.0f;
+    float barW = 200.0f * (comboTimer / COMBO_WINDOW);
+
+    CP_Font_Set(gameFont);
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
+    CP_Settings_RectMode(CP_POSITION_CENTER);
+    CP_Settings_NoStroke();
+    CP_Settings_Fill(COL_YELLOW);
+
+    CP_Settings_TextSize(50.0f);
+    snprintf(text, sizeof(text), "COMBO x%d", comboCount);
+    CP_Font_DrawText(text, rx, y);
+
+    CP_Settings_TextSize(30.0f);
+    snprintf(text, sizeof(text), "%.1fx points  -  %.1fs", GetComboMultiplier(), comboTimer);
+    CP_Font_DrawText(text, rx, y + 40.0f);
+
+    CP_Graphics_DrawRect(rx - barW / 2.0f, y + 70.0f, barW, 8.0f);
+}
+
+
+static const char* GetEffectName(CircleType type)
+{
+    switch (type)
+    {
+    case CIRCLE_DOUBLE_POINTS:  return "2X POINTS";
+    case CIRCLE_LESS_POINTS:    return "HALF POINTS";
+    case CIRCLE_DARKNESS:       return "DARKNESS";
+    case CIRCLE_INVERTED_MOUSE: return "INVERTED";
+    case CIRCLE_COLOR_BLIND:    return "COLOR BLIND";
+    default:                    return "";
+    }
+}
+
+static void DrawEffectsTimer(void)
+{
+    char text[32];
+    const float boxW = 150.0f;
+    const float boxH = 60.0f;
+    const float gap = 10.0f;
+    const float startX = 10.0f;
+    const float boxY = HUD_HEIGHT + gap + boxH / 2.0f;
+    int slot = 0;
+
+    CP_Settings_RectMode(CP_POSITION_CENTER);
+    CP_Settings_NoStroke();
+    CP_Font_Set(gameFont);
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+
+    for (int i = 0; i < CIRCLE_TYPE_COUNT; i++)
+    {
+        if (!IsEffectActive(i)) continue;
+
+        float boxX = startX + boxW / 2.0f + slot * (boxW + gap);
+
+        if (i == CIRCLE_DOUBLE_POINTS)
+            CP_Settings_Fill(CP_Color_Create(20, 90, 40, 200));
+        else
+            CP_Settings_Fill(CP_Color_Create(110, 25, 25, 200));
+        CP_Graphics_DrawRect(boxX, boxY, boxW, boxH);
+
+        CP_Settings_Fill(COL_WHITE);
+        CP_Settings_TextSize(26.0f);
+        CP_Font_DrawText(GetEffectName(i), boxX, boxY - 12.0f);
+
+        snprintf(text, sizeof(text), "%.1fs", effectTimer[i]);
+        CP_Settings_TextSize(30.0f);
+        CP_Font_DrawText(text, boxX, boxY + 14.0f);
+
+        slot++;
+    }
+}
 
 static void DrawResultScreen(void)
 {
@@ -723,6 +857,9 @@ void Game_Init(void)
     player.points = 0;
     player.hearts = 3;
     player.timeRemaining = levelTimeLimit;
+    comboCount = 0;
+    comboTimer = 0.0f;
+    pointDrainTimer = 0.0f;
 
     /* Start spawning immediately */
     spawnTimer = 0.0f;
@@ -764,8 +901,17 @@ void Game_Update(void)
 
         // Update timer
         player.timeRemaining -= dt;
+        pointDrainTimer += dt;
+        while (pointDrainTimer >= POINT_DRAIN_INTERVAL)
+        {
+            pointDrainTimer -= POINT_DRAIN_INTERVAL;
+            player.points -= POINT_DRAIN_AMOUNT;
+        }
+        if (player.points < 0) player.points = 0;
+
         //upddate effects
         UpdateEffects(dt);
+        UpdateCombo(dt);
 
         if (player.timeRemaining < 0.0f)
         {
@@ -850,6 +996,8 @@ void Game_Update(void)
         mouseX,
         mouseY
     );
+    DrawEffectsTimer();
+    DrawCombo();
 
     // HUD
     DrawHUD();
