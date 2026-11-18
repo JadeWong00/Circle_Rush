@@ -20,6 +20,7 @@
 Player player;
 CP_Font gameFont;
 CP_Image crosshair, darkCursor;
+CP_Sound buttonSFX;
 float spawnTimer;
 #define MAX_CIRCLES 10
 #define CIRCLE_CATEGORY_COUNT 4
@@ -51,6 +52,7 @@ static float tScaler = 1.0f;
 static float timeChanger = 3.0f;
 static int   comboCount = 0;
 static float comboTimer = 0.0f;
+static float frameTimer = 0.0f;
 
 static float multiplier = 1.0f;
 
@@ -60,9 +62,12 @@ static float circleBaseRadius[MAX_CIRCLES];
 static float circleMaxLife[MAX_CIRCLES];
 static float effectTimer[CIRCLE_TYPE_COUNT];
 float mouseX, mouseY;
+static int circleFrame = 0;
+static int frameTotal = 3;
 
 CP_Image crosshair;
 CP_Image circleImages[CIRCLE_CATEGORY_COUNT];
+CP_Sound circleSounds[CIRCLE_CATEGORY_COUNT];
 CircleTarget circles[MAX_CIRCLES];
 
 /* Circle types */
@@ -207,7 +212,6 @@ CIRCLE_EXTRA_HEART
     }
 }
 
-
 static int CheckStatus(int target, const Player* player)
 {
     // no hearts so lose
@@ -289,7 +293,7 @@ static int CreateRandomCircle(void)
                 break;
             }
 
-            float radius = (CP_Image_GetHeight(circleImages[1]) / 2.0f) * circleScale;
+            float radius = (CP_Image_GetHeight(circleImages[1]) / 10.0f) * circleScale;
             float windowWidth = (float)CP_System_GetWindowWidth();
             float windowHeight = (float)CP_System_GetWindowHeight();
             circles[i].radius = radius;
@@ -552,7 +556,7 @@ static void DrawHUD(void)
 
     // Font settings
     CP_Font_Set(gameFont);
-    CP_Settings_TextSize(50.0f);
+    CP_Settings_TextSize(75.0f);
     CP_Settings_TextAlignment(
         CP_TEXT_ALIGN_H_CENTER,
         CP_TEXT_ALIGN_V_MIDDLE
@@ -608,11 +612,11 @@ static void DrawCombo(void)
     CP_Settings_NoStroke();
     CP_Settings_Fill(COL_YELLOW);
 
-    CP_Settings_TextSize(50.0f);
+    CP_Settings_TextSize(70.0f);
     snprintf(text, sizeof(text), "COMBO x%d", comboCount);
     CP_Font_DrawText(text, rx, y);
 
-    CP_Settings_TextSize(30.0f);
+    CP_Settings_TextSize(40.0f);
     snprintf(text, sizeof(text), "%.1fx points  -  %.1fs", GetComboMultiplier(), comboTimer);
     CP_Font_DrawText(text, rx, y + 40.0f);
 
@@ -636,8 +640,8 @@ static const char* GetEffectName(CircleType type)
 static void DrawEffectsTimer(void)
 {
     char text[32];
-    const float boxW = 150.0f;
-    const float boxH = 60.0f;
+    const float boxW = CP_System_GetWindowWidth() / 10.0f;
+    const float boxH = CP_System_GetWindowHeight() / 10.0f;
     const float gap = 10.0f;
     const float startX = 10.0f;
     const float boxY = HUD_HEIGHT + gap + boxH / 2.0f;
@@ -661,11 +665,11 @@ static void DrawEffectsTimer(void)
         CP_Graphics_DrawRect(boxX, boxY, boxW, boxH);
 
         CP_Settings_Fill(COL_WHITE);
-        CP_Settings_TextSize(26.0f);
+        CP_Settings_TextSize(46.0f);
         CP_Font_DrawText(GetEffectName(i), boxX, boxY - 12.0f);
 
         snprintf(text, sizeof(text), "%.1fs", effectTimer[i]);
-        CP_Settings_TextSize(30.0f);
+        CP_Settings_TextSize(50.0f);
         CP_Font_DrawText(text, boxX, boxY + 14.0f);
 
         slot++;
@@ -749,6 +753,7 @@ static void DrawResultScreen(void)
     {
         if (backHover)
         {
+            CP_Sound_Play(buttonSFX);
             CP_Engine_SetNextGameState(
                 Level_Selection_Init,
                 Level_Selection_Update,
@@ -759,6 +764,7 @@ static void DrawResultScreen(void)
 
         if (retryHover)
         {
+            CP_Sound_Play(buttonSFX);
             CP_Engine_SetNextGameStateForced(
                 Game_Init,
                 Game_Update,
@@ -771,6 +777,7 @@ static void DrawResultScreen(void)
         {
             selectedLevel++;
 
+            CP_Sound_Play(buttonSFX);
             CP_Engine_SetNextGameStateForced(
                 Game_Init,
                 Game_Update,
@@ -815,10 +822,12 @@ static void DrawPauseMenu(void)
     {
         if (IsAreaClicked(centerX, resumeY, buttonWidth, buttonHeight, mx, my))
         {
+            CP_Sound_Play(buttonSFX);
             gameStatus = GAME_PLAYING;
         }
         else if (IsAreaClicked(centerX, menuY, buttonWidth, buttonHeight, mx, my))
         {
+            CP_Sound_Play(buttonSFX);
             CP_Engine_SetNextGameState(
                 Main_Menu_Init,
                 Main_Menu_Update,
@@ -843,12 +852,25 @@ void Game_Init(void)
     circleImages[CATEGORY_DEBUFF] =
         CP_Image_Load("Assets/circleDebuff.png");
 
+    circleSounds[CATEGORY_NORMAL] =
+        CP_Sound_Load("Assets/pointSFX.mp3");
+
+    circleSounds[CATEGORY_PENALTY] =
+        CP_Sound_Load("Assets/penaltySFX.mp3");
+
+    circleSounds[CATEGORY_BONUS] =
+        CP_Sound_Load("Assets/bonusSFX.mp3");
+
+    circleSounds[CATEGORY_DEBUFF] =
+        CP_Sound_Load("Assets/debuffSFX.mp3");
+
     CP_System_ShowCursor(0);
     gameFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
     CP_Font_Set(gameFont);
     CP_Settings_ImageMode(CP_POSITION_CENTER);
     crosshair = CP_Image_Load("Assets/crosshair.bmp");
     darkCursor = CP_Image_Load("Assets/darkCursor.png");
+    buttonSFX = CP_Sound_Load("Assets/buttonSFX.mp3");
 
     /* Configure selected mode and level */
     SetupLevelDifficulty();
@@ -902,6 +924,7 @@ void Game_Update(void)
         // Update timer
         player.timeRemaining -= dt;
         pointDrainTimer += dt;
+        frameTimer += dt;
         while (pointDrainTimer >= POINT_DRAIN_INTERVAL)
         {
             pointDrainTimer -= POINT_DRAIN_INTERVAL;
@@ -943,6 +966,25 @@ void Game_Update(void)
             if (clickedIndex != -1)
             {
                 ApplyCircleEffect(&circles[clickedIndex]);
+                CP_Sound_Play(circleSounds[circles[clickedIndex].category]);
+
+                        circleFrame++;
+                        frameTimer = 0.0f;
+                   
+                    circleFrame = (circleFrame >= frameTotal) ? 0 : circleFrame;
+                    CP_Image_DrawSubImage
+                    (
+                        circleImages[circles[clickedIndex].category],
+                        circles[clickedIndex].positionX,
+                        circles[clickedIndex].positionY,
+                        circles[clickedIndex].radius * 2.0f * 1.2f,
+                        circles[clickedIndex].radius * 2.0f * 1.2f,
+                        2 * 500.0f,
+                        0.0f,
+                        3 * 500.0f,
+                        500.0f,
+                        255
+                    );
             }
         }
 
@@ -967,16 +1009,30 @@ void Game_Update(void)
     {
         if (circles[i].isActive)
         {
-            CP_Image_Draw(
+            CP_Image_DrawSubImage
+            (
                 circleImages[circles[i].category],
                 circles[i].positionX,
                 circles[i].positionY,
                 circles[i].radius * 2.0f,
                 circles[i].radius * 2.0f,
+                0 * 500.0f,
+                0.0f,
+                500.0f,
+                500.0f,
                 255
             );
         }
     }
+
+    if (IsEffectActive(CIRCLE_DARKNESS))
+    {
+        DrawCursor(
+            darkCursor,
+            mouseX,
+            mouseY
+        );
+    };
 
     // screen for win or lose
     if (gameStatus == GAME_WIN || gameStatus == GAME_LOSE)
@@ -992,12 +1048,36 @@ void Game_Update(void)
         CP_System_GetWindowFocus());
 
     DrawCursor(
-        (!IsEffectActive(CIRCLE_DARKNESS) || gameStatus != GAME_PLAYING) ? crosshair : darkCursor,
+        crosshair,
         mouseX,
         mouseY
     );
-    DrawEffectsTimer();
-    DrawCombo();
+
+    if (gameStatus == GAME_PLAYING)
+    {
+        DrawEffectsTimer();
+        DrawCombo();
+        char banner[64];
+        static int frames = 0;
+        sprintf_s(banner, sizeof(banner), "GET %d BEFORE TIME IS UP!", targetScore);
+        CP_Settings_TextSize(80.0f);
+        CP_Settings_Fill(COL_WHITE);
+        if (frameTimer > dt && frames < 3)
+        {
+            frameTimer = 0;
+            frames++;
+        }
+        CP_Font_DrawText(banner, CP_System_GetWindowWidth() / 2.0f, HUD_HEIGHT * 1.0f + (frames * CP_System_GetWindowHeight() / 3.5f));
+
+        if (0.0f <= player.timeRemaining && player.timeRemaining <= 5.0f)
+        {
+            char text[32];
+            sprintf_s(text, sizeof(text), "%.2f", ceilf(player.timeRemaining));
+            CP_Settings_TextSize(200.0f);
+            CP_Settings_Fill(COL_RED);
+            CP_Font_DrawText(text, CP_System_GetWindowWidth() / 2.0f, CP_System_GetWindowHeight() / 2.0f);
+        }
+    };
 
     // HUD
     DrawHUD();
@@ -1008,9 +1088,12 @@ void Game_Exit(void) {
     CP_Font_Free(gameFont);
     CP_Image_Free(crosshair);
     CP_Image_Free(darkCursor);
+    CP_Sound_Free(buttonSFX);
+
     for (int i = 0; i < 4; i++)
     {
         CP_Image_Free(circleImages[i]);
+        CP_Sound_Free(circleSounds[i]);
     }
 }
 

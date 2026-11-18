@@ -33,11 +33,14 @@ static CP_Font levelFont;
 /* Custom cursor */
 static CP_Image levelCursor;
 
+static CP_Sound buttonSFX;
+
 /* MODE SELECTION */
 
 void Mode_Selection_Init(void)
 {
     levelFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
+    buttonSFX = CP_Sound_Load("Assets/buttonSFX.mp3");
 
     /* Hide Windows cursor */
     CP_System_ShowCursor(0);
@@ -109,13 +112,17 @@ void Mode_Selection_Update(void)
     /* Handle mouse clicks */
     if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
     {
-        if (backHover) CP_Engine_SetNextGameState(Main_Menu_Init, Main_Menu_Update, Main_Menu_Exit);
+        if (backHover) {
+            CP_Sound_Play(buttonSFX);
+            CP_Engine_SetNextGameState(Main_Menu_Init, Main_Menu_Update, Main_Menu_Exit);
+        }
         else {
             if (aimHover || rushHover || trickHover) {
                 if (aimHover) selectedMode = MODE_AIM;
                 else if (rushHover) selectedMode = MODE_RUSH;
                 else if (trickHover) selectedMode = MODE_TRICK;
 
+                CP_Sound_Play(buttonSFX);
                 CP_Engine_SetNextGameState(Level_Selection_Init, Level_Selection_Update, Level_Selection_Exit);
             }
         }
@@ -125,6 +132,7 @@ void Mode_Selection_Update(void)
 void Mode_Selection_Exit(void)
 {
     CP_Font_Free(levelFont);
+    CP_Sound_Free(buttonSFX);
     CP_Image_Free(levelCursor);
 }
 
@@ -140,6 +148,8 @@ void Level_Selection_Init(void)
     /* Load custom cursor */
     levelCursor = CP_Image_Load("Assets/curDefault.bmp");
     CP_Settings_ImageMode(CP_POSITION_CORNER);
+
+    buttonSFX = CP_Sound_Load("Assets/buttonSFX.mp3");
 }
 
 void Level_Selection_Update(void)
@@ -208,6 +218,7 @@ void Level_Selection_Update(void)
     {
         if (backHover)
         {
+            CP_Sound_Play(buttonSFX);
             CP_Engine_SetNextGameState(Mode_Selection_Init,Mode_Selection_Update,Mode_Selection_Exit);
 
             return;
@@ -218,7 +229,7 @@ void Level_Selection_Update(void)
             if (hovered[i])
             {
                 selectedLevel = i + 1;
-
+                CP_Sound_Play(buttonSFX);
                 CP_Engine_SetNextGameState(Game_Init,Game_Update,Game_Exit);
 
                 return;
@@ -232,4 +243,5 @@ void Level_Selection_Exit(void)
     LockMouse(0);
     CP_Font_Free(levelFont);
     CP_Image_Free(levelCursor);
+    CP_Sound_Free(buttonSFX);
 }

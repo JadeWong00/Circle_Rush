@@ -23,6 +23,7 @@
 
 CP_Font myFont;
 CP_Image cursorDefault;
+CP_Sound buttonSFX;
 
 // -----------------------------------------------------------------------
 
@@ -30,6 +31,7 @@ void Main_Menu_Init(void)
 {
 	myFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
 	cursorDefault = CP_Image_Load("Assets/curDefault.bmp");
+	buttonSFX = CP_Sound_Load("Assets/buttonSFX.mp3");
 	CP_Settings_ImageMode(CP_POSITION_CORNER);
 	CP_System_ShowCursor(0);
 	
@@ -78,6 +80,7 @@ void Main_Menu_Update(void)
 	{
 		if (play_hover)
 		{
+			CP_Sound_Play(buttonSFX);
 			CP_Engine_SetNextGameState(Mode_Selection_Init, Mode_Selection_Update, Mode_Selection_Exit);
 		}
 		else if (exit_hover)
@@ -91,5 +94,6 @@ void Main_Menu_Exit(void)
 {
 	LockMouse(0);
 	CP_Font_Free(myFont);
+	CP_Sound_Free(buttonSFX);
 	CP_Image_Free(cursorDefault);
 }
