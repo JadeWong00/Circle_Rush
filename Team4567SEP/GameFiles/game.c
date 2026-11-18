@@ -64,9 +64,10 @@ static float effectTimer[CIRCLE_TYPE_COUNT];
 float mouseX, mouseY;
 static int circleFrame = 0;
 static int frameTotal = 3;
+static int circleColor = 0;
 
 CP_Image crosshair;
-CP_Image circleImages[CIRCLE_CATEGORY_COUNT];
+CP_Image circleImages[3][CIRCLE_CATEGORY_COUNT];
 CP_Sound circleSounds[CIRCLE_CATEGORY_COUNT];
 CircleTarget circles[MAX_CIRCLES];
 
@@ -86,8 +87,8 @@ static const CircleType bonusTypes[] = {
 static const CircleType debuffTypes[] = {
     CIRCLE_DARKNESS,
     CIRCLE_INVERTED_MOUSE,
-    CIRCLE_LESS_POINTS
-
+    CIRCLE_LESS_POINTS,
+    CIRCLE_COLOR_BLIND
 };
 
 static float GetComboMultiplier(void)
@@ -194,7 +195,10 @@ CIRCLE_EXTRA_HEART
     case CIRCLE_LESS_POINTS:
     case CIRCLE_DARKNESS:
     case CIRCLE_INVERTED_MOUSE:
+        StartEffect(circle->type);
+        break;
     case CIRCLE_COLOR_BLIND:
+        circleColor = rand() % 2 + 1;
         StartEffect(circle->type);
         break;
     }
@@ -256,10 +260,6 @@ static int CreateRandomCircle(void)
                 else if (randomNum < 100) category = CATEGORY_BONUS;
             }
 
-
-
-
-
             CircleType type = CIRCLE_NORMAL;
 
             switch (category)
@@ -293,7 +293,7 @@ static int CreateRandomCircle(void)
                 break;
             }
 
-            float radius = (CP_Image_GetHeight(circleImages[1]) / 10.0f) * circleScale;
+            float radius = (CP_Image_GetHeight(circleImages[0][1]) / 10.0f) * circleScale;
             float windowWidth = (float)CP_System_GetWindowWidth();
             float windowHeight = (float)CP_System_GetWindowHeight();
             circles[i].radius = radius;
@@ -640,8 +640,8 @@ static const char* GetEffectName(CircleType type)
 static void DrawEffectsTimer(void)
 {
     char text[32];
-    const float boxW = CP_System_GetWindowWidth() / 10.0f;
-    const float boxH = CP_System_GetWindowHeight() / 10.0f;
+    const float boxW = CP_System_GetWindowWidth() / 7.0f;
+    const float boxH = CP_System_GetWindowHeight() / 8.0f;
     const float gap = 10.0f;
     const float startX = 10.0f;
     const float boxY = HUD_HEIGHT + gap + boxH / 2.0f;
@@ -665,12 +665,12 @@ static void DrawEffectsTimer(void)
         CP_Graphics_DrawRect(boxX, boxY, boxW, boxH);
 
         CP_Settings_Fill(COL_WHITE);
-        CP_Settings_TextSize(46.0f);
-        CP_Font_DrawText(GetEffectName(i), boxX, boxY - 12.0f);
+        CP_Settings_TextSize(60.0f);
+        CP_Font_DrawText(GetEffectName(i), boxX, boxY - 0.15f * boxY);
 
         snprintf(text, sizeof(text), "%.1fs", effectTimer[i]);
-        CP_Settings_TextSize(50.0f);
-        CP_Font_DrawText(text, boxX, boxY + 14.0f);
+        CP_Settings_TextSize(64.0f);
+        CP_Font_DrawText(text, boxX, boxY + 0.15f * boxY);
 
         slot++;
     }
@@ -840,18 +840,46 @@ static void DrawPauseMenu(void)
 void Game_Init(void)
 {
     gameStatus = GAME_PLAYING;
-    circleImages[CATEGORY_NORMAL] =
+
+    circleImages[0][CATEGORY_NORMAL] =
         CP_Image_Load("Assets/circleNormal.png");
 
-    circleImages[CATEGORY_PENALTY] =
+    circleImages[0][CATEGORY_PENALTY] =
         CP_Image_Load("Assets/circlePenalty.png");
 
-    circleImages[CATEGORY_BONUS] =
+    circleImages[0][CATEGORY_BONUS] =
         CP_Image_Load("Assets/circleBonus.png");
 
-    circleImages[CATEGORY_DEBUFF] =
+    circleImages[0][CATEGORY_DEBUFF] =
         CP_Image_Load("Assets/circleDebuff.png");
 
+    // all yellow
+    circleImages[1][CATEGORY_NORMAL] =
+        CP_Image_Load("Assets/circleNormal.png");
+
+    circleImages[1][CATEGORY_PENALTY] =
+        CP_Image_Load("Assets/yellowPenalty.png");
+
+    circleImages[1][CATEGORY_BONUS] =
+        CP_Image_Load("Assets/yellowPenalty.png");
+
+    circleImages[1][CATEGORY_DEBUFF] =
+        CP_Image_Load("Assets/yellowDebuff.png");
+
+    // all red
+    circleImages[2][CATEGORY_NORMAL] =
+        CP_Image_Load("Assets/redNormal.png");
+
+    circleImages[2][CATEGORY_PENALTY] =
+        CP_Image_Load("Assets/circlePenalty.png");
+
+    circleImages[2][CATEGORY_BONUS] =
+        CP_Image_Load("Assets/circlePenalty.png");
+
+    circleImages[2][CATEGORY_DEBUFF] =
+        CP_Image_Load("Assets/redDebuff.png");
+
+    // load sounds
     circleSounds[CATEGORY_NORMAL] =
         CP_Sound_Load("Assets/pointSFX.mp3");
 
@@ -953,6 +981,11 @@ void Game_Update(void)
         // Update circle movement and collisions
         UpdateCircles(dt);
 
+        if (!IsEffectActive(CIRCLE_COLOR_BLIND))
+        {
+            circleColor = 0;
+        };
+
         //Mouse click on circle
         if (CP_Input_MouseClicked())
         {
@@ -974,7 +1007,7 @@ void Game_Update(void)
                     circleFrame = (circleFrame >= frameTotal) ? 0 : circleFrame;
                     CP_Image_DrawSubImage
                     (
-                        circleImages[circles[clickedIndex].category],
+                        circleImages[circleColor][circles[clickedIndex].category],
                         circles[clickedIndex].positionX,
                         circles[clickedIndex].positionY,
                         circles[clickedIndex].radius * 2.0f * 1.2f,
@@ -1011,7 +1044,7 @@ void Game_Update(void)
         {
             CP_Image_DrawSubImage
             (
-                circleImages[circles[i].category],
+                circleImages[circleColor][circles[i].category],
                 circles[i].positionX,
                 circles[i].positionY,
                 circles[i].radius * 2.0f,
@@ -1090,10 +1123,17 @@ void Game_Exit(void) {
     CP_Image_Free(darkCursor);
     CP_Sound_Free(buttonSFX);
 
+    for (int i = 0; i < 2; i++)
+    {
+        for (int j = 0; j < 4; j++)
+        {
+            CP_Image_Free(circleImages[i][j]);
+        };
+    };
+
     for (int i = 0; i < 4; i++)
     {
-        CP_Image_Free(circleImages[i]);
         CP_Sound_Free(circleSounds[i]);
-    }
+    };
 }
 
