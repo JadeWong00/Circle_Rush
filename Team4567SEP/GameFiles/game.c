@@ -197,6 +197,7 @@ CIRCLE_EXTRA_HEART
     case CIRCLE_LESS_POINTS:
     case CIRCLE_DARKNESS:
     case CIRCLE_INVERTED_MOUSE:
+        circleColor = rand() % 2 + 1;
         StartEffect(circle->type);
         break;
     case CIRCLE_COLOURBLIND:
