@@ -650,7 +650,7 @@ static const char* GetEffectName(CircleType type)
 
 static void DrawEffectsTimer(void)
 {
-    //char text[32];
+    char text[32];
     const float boxW = CP_System_GetWindowWidth() / 7.0f;
     const float boxH = CP_System_GetWindowHeight() / 8.0f;
     const float gap = 10.0f;
