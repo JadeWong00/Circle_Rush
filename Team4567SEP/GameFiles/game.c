@@ -61,10 +61,12 @@ float circleVelY[MAX_CIRCLES];
 static float circleBaseRadius[MAX_CIRCLES];
 static float circleMaxLife[MAX_CIRCLES];
 static float effectTimer[CIRCLE_TYPE_COUNT];
+float effectTimerMax[CIRCLE_TYPE_COUNT];
+float duration;
 float mouseX, mouseY;
 static int circleFrame = 0;
 static int frameTotal = 3;
-static int circleColor = 0;
+static int circleColour = 0;
 
 CP_Image crosshair;
 CP_Image circleImages[3][CIRCLE_CATEGORY_COUNT];
@@ -88,7 +90,7 @@ static const CircleType debuffTypes[] = {
     CIRCLE_DARKNESS,
     CIRCLE_INVERTED_MOUSE,
     CIRCLE_LESS_POINTS,
-    CIRCLE_COLOR_BLIND
+    CIRCLE_COLOURBLIND
 };
 
 static float GetComboMultiplier(void)
@@ -110,7 +112,6 @@ static void UpdateCombo(float dt)
     }
 }
 
-
 //check effect duration
 static int IsEffectActive(CircleType type)
 {
@@ -120,8 +121,9 @@ static int IsEffectActive(CircleType type)
 //start the effect time
 static void StartEffect(CircleType type)
 {
-    float duration = (float)(rand() % 3 + 3);
+    duration = (float)(rand() % 3 + 3);
     effectTimer[type] += duration;
+    effectTimerMax[type] = effectTimer[type];
 }
 
 //update time each time
@@ -197,8 +199,8 @@ CIRCLE_EXTRA_HEART
     case CIRCLE_INVERTED_MOUSE:
         StartEffect(circle->type);
         break;
-    case CIRCLE_COLOR_BLIND:
-        circleColor = rand() % 2 + 1;
+    case CIRCLE_COLOURBLIND:
+        circleColour = rand() % 2 + 1;
         StartEffect(circle->type);
         break;
     }
@@ -623,7 +625,6 @@ static void DrawCombo(void)
     CP_Graphics_DrawRect(rx - barW / 2.0f, y + 70.0f, barW, 8.0f);
 }
 
-
 static const char* GetEffectName(CircleType type)
 {
     switch (type)
@@ -632,7 +633,7 @@ static const char* GetEffectName(CircleType type)
     case CIRCLE_LESS_POINTS:    return "HALF POINTS";
     case CIRCLE_DARKNESS:       return "DARKNESS";
     case CIRCLE_INVERTED_MOUSE: return "INVERTED";
-    case CIRCLE_COLOR_BLIND:    return "COLOR BLIND";
+    case CIRCLE_COLOURBLIND:    return "COLOR BLIND";
     default:                    return "";
     }
 }
@@ -645,6 +646,9 @@ static void DrawEffectsTimer(void)
     const float gap = 10.0f;
     const float startX = 10.0f;
     const float boxY = HUD_HEIGHT + gap + boxH / 2.0f;
+
+    float rx = CP_System_GetWindowWidth() - 20.0f;
+    float y = HUD_HEIGHT + 40.0f;
     int slot = 0;
 
     CP_Settings_RectMode(CP_POSITION_CENTER);
@@ -666,11 +670,14 @@ static void DrawEffectsTimer(void)
 
         CP_Settings_Fill(COL_WHITE);
         CP_Settings_TextSize(60.0f);
-        CP_Font_DrawText(GetEffectName(i), boxX, boxY - 0.15f * boxY);
+        CP_Font_DrawText(GetEffectName(i), boxX, boxY - 0.10f * boxY);
 
-        snprintf(text, sizeof(text), "%.1fs", effectTimer[i]);
-        CP_Settings_TextSize(64.0f);
-        CP_Font_DrawText(text, boxX, boxY + 0.15f * boxY);
+        //snprintf(text, sizeof(text), "%.1fs", effectTimer[i]);
+        //CP_Settings_TextSize(64.0f);
+        //CP_Font_DrawText(text, boxX, boxY + 0.15f * boxY);
+        float barMax = 0.9f * boxW;
+        float barW = (effectTimer[i] / effectTimerMax[i]) * barMax;
+        CP_Graphics_DrawRect(boxX, boxY + 0.15f * boxY, barW, boxY / 10.0f);
 
         slot++;
     }
@@ -924,8 +931,6 @@ void Game_Init(void)
     }
 }
 
-
-
 void Game_Update(void)
 {
     CP_Graphics_ClearBackground(COL_BG);
@@ -935,8 +940,6 @@ void Game_Update(void)
     // set mouse coordinates
     mouseX = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseX() : CP_System_GetWindowWidth() - CP_Input_GetMouseX();
     mouseY = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseY() : CP_System_GetWindowHeight() - CP_Input_GetMouseY();
-    //mouseX = CP_Math_ClampFloat(mouseX, 0.0f, CP_System_GetWindowWidth());
-    //mouseY = CP_Math_ClampFloat(mouseY, 0.0f, CP_System_GetWindowHeight());
 
     //pause game
     if (CP_Input_KeyTriggered(KEY_ESCAPE))
@@ -981,9 +984,9 @@ void Game_Update(void)
         // Update circle movement and collisions
         UpdateCircles(dt);
 
-        if (!IsEffectActive(CIRCLE_COLOR_BLIND))
+        if (!IsEffectActive(CIRCLE_COLOURBLIND))
         {
-            circleColor = 0;
+            circleColour = 0;
         };
 
         //Mouse click on circle
@@ -1007,14 +1010,14 @@ void Game_Update(void)
                     circleFrame = (circleFrame >= frameTotal) ? 0 : circleFrame;
                     CP_Image_DrawSubImage
                     (
-                        circleImages[circleColor][circles[clickedIndex].category],
+                        circleImages[circleColour][circles[clickedIndex].category],
                         circles[clickedIndex].positionX,
                         circles[clickedIndex].positionY,
                         circles[clickedIndex].radius * 2.0f * 1.2f,
                         circles[clickedIndex].radius * 2.0f * 1.2f,
-                        2 * 500.0f,
+                        (frameTotal - 1) * 500.0f,
                         0.0f,
-                        3 * 500.0f,
+                        frameTotal * 500.0f,
                         500.0f,
                         255
                     );
@@ -1044,7 +1047,7 @@ void Game_Update(void)
         {
             CP_Image_DrawSubImage
             (
-                circleImages[circleColor][circles[i].category],
+                circleImages[circleColour][circles[i].category],
                 circles[i].positionX,
                 circles[i].positionY,
                 circles[i].radius * 2.0f,
@@ -1060,10 +1063,16 @@ void Game_Update(void)
 
     if (IsEffectActive(CIRCLE_DARKNESS))
     {
-        DrawCursor(
-            darkCursor,
-            mouseX,
-            mouseY
+
+        CP_Image_Draw(
+            darkCursor, 
+            mouseX, 
+            mouseY, 
+            CP_Image_GetWidth(darkCursor) * 
+            CP_Math_ClampFloat((effectTimerMax[CIRCLE_DARKNESS] / effectTimer[CIRCLE_DARKNESS]), 0.0f, 2.0f),
+            CP_Image_GetHeight(darkCursor) * 
+            CP_Math_ClampFloat((effectTimerMax[CIRCLE_DARKNESS] / effectTimer[CIRCLE_DARKNESS]), 0.0f, 2.0f),
+            255
         );
     };
 
