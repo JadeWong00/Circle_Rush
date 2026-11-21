@@ -9,10 +9,11 @@
 //---------------------------------------------------------
 
 #include "cprocessing.h"
-#include "mainmenu.h"
+#include "mainMenu.h"
 #include "game.h"
 #include "utils.h"
 #include "levels.h"
+#include "credits.h"
 
 // --- BUTTON LAYOUT ---
 #define BUTTON_WIDTH 320.0f
@@ -48,11 +49,14 @@ void Main_Menu_Update(void)
 
 	float center_x = w / 2.0f;
 	float play_x = center_x;
-	float play_y = h * 0.50f;
+	float play_y = 350.0f;
+	float credits_x = center_x;
+	float credits_y = 520.0f;
 	float exit_x = center_x;
-	float exit_y = play_y + BUTTON_HEIGHT + BUTTON_GAP;
+	float exit_y = 690.0f;
 
 	int play_hover;
+	int credits_hover;
 	int exit_hover;
 
 	CP_Graphics_ClearBackground(COL_BG);
@@ -70,6 +74,7 @@ void Main_Menu_Update(void)
 	// --- BUTTONS ---
 
 	play_hover = DrawButton(play_x, play_y, BUTTON_WIDTH, BUTTON_HEIGHT, "PLAY", COL_GREEN);
+	credits_hover = DrawButton(credits_x, credits_y, BUTTON_WIDTH, BUTTON_HEIGHT, "CREDITS",COL_GREEN);
 	exit_hover = DrawButton(exit_x, exit_y, BUTTON_WIDTH, BUTTON_HEIGHT, "EXIT", COL_RED);
 
 	// --- CURSOR ---
@@ -82,6 +87,11 @@ void Main_Menu_Update(void)
 		{
 			CP_Sound_Play(buttonSFX);
 			CP_Engine_SetNextGameState(Mode_Selection_Init, Mode_Selection_Update, Mode_Selection_Exit);
+		}
+		else if (credits_hover)
+		{
+			CP_Sound_Play(buttonSFX);
+			CP_Engine_SetNextGameState(Credits_Init,Credits_Update,Credits_Exit);
 		}
 		else if (exit_hover)
 		{

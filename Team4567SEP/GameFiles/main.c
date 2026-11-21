@@ -18,13 +18,14 @@
 
 static CP_Image logo;
 static float logoTimer;
+static CP_Font logoFont;
 
 /* Initialize logo screen */
 static void Logo_Init(void)
 {
-    logo = CP_Image_Load(
-        "Assets/DigiPen_Singapore_WEB_WHITE.png"
-    );
+    logo = CP_Image_Load("Assets/DigiPen_Singapore_WEB_WHITE.png");
+
+    logoFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
 
     logoTimer = 0.0f;
 
@@ -75,9 +76,7 @@ static void Logo_Update(void)
     alpha = CP_Math_ClampFloat(alpha, 0.0f, 255.0f);
 
     /* Black background */
-    CP_Graphics_ClearBackground(
-        CP_Color_Create(0, 0, 0, 255)
-    );
+    CP_Graphics_ClearBackground(CP_Color_Create(0, 0, 0, 255));
 
     /* Draw logo with changing opacity */
     CP_Image_Draw(
@@ -89,14 +88,25 @@ static void Logo_Update(void)
         (int)alpha
     );
 
+    /* Copyright text below logo */
+    CP_Font_Set(logoFont);
+
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER,CP_TEXT_ALIGN_V_MIDDLE
+    );
+
+    CP_Settings_NoStroke();
+    CP_Settings_Fill(CP_Color_Create(255, 255, 255, (unsigned char)alpha));
+    CP_Settings_TextSize(45.0f);
+
+    CP_Font_DrawText(
+        "All content © 2026 DigiPen Institute of Technology Singapore. All Rights Reserved.",
+        centerX, centerY + 270.0f
+    );
+
     /* Go to Main Menu after animation */
     if (logoTimer >= LOGO_DURATION)
     {
-        CP_Engine_SetNextGameState(
-            Main_Menu_Init,
-            Main_Menu_Update,
-            Main_Menu_Exit
-        );
+        CP_Engine_SetNextGameState(Main_Menu_Init,Main_Menu_Update,Main_Menu_Exit);
     }
 }
 
@@ -104,6 +114,7 @@ static void Logo_Update(void)
 static void Logo_Exit(void)
 {
     CP_Image_Free(logo);
+    CP_Font_Free(logoFont);
 }
 
 /* Main entry point */
@@ -111,11 +122,7 @@ int main(void)
 {
     CP_System_SetWindowSize(1600, 900);
 
-    CP_Engine_SetNextGameState(
-        Logo_Init,
-        Logo_Update,
-        Logo_Exit
-    );
+    CP_Engine_SetNextGameState(Logo_Init,Logo_Update,Logo_Exit);
 
     CP_Engine_Run(0);
 
