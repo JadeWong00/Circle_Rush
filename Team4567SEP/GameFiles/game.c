@@ -19,7 +19,7 @@
 
 Player player;
 CP_Font gameFont;
-CP_Image crosshair, darkCursor;
+CP_Image crosshair, darkCursor, heartIcon;
 CP_Sound buttonSFX;
 float spawnTimer;
 #define MAX_CIRCLES 10
@@ -577,8 +577,18 @@ static void DrawHUD(void)
     CP_Font_DrawText(text, spacing * 1.5f, y);
 
     // Hearts
-    snprintf(text, sizeof(text), "Hearts: %d", player.hearts);
-    CP_Font_DrawText(text, spacing * 2.5f, y);
+    //snprintf(text, sizeof(text), "Hearts: %d", player.hearts);
+    //CP_Font_DrawText(text, spacing * 2.5f, y);
+    for (int i = 0; i < player.hearts; i++)
+    {
+        CP_Image_Draw(
+            heartIcon,
+            spacing * 2.15f + (i * (CP_Image_GetWidth(heartIcon) * 0.15f)),
+            y,
+            CP_Image_GetWidth(heartIcon) * 0.15f,
+            CP_Image_GetHeight(heartIcon) * 0.15f,
+            255);
+    };
 
     //Mode
     if (selectedMode == MODE_RUSH)
@@ -905,6 +915,7 @@ void Game_Init(void)
     CP_Settings_ImageMode(CP_POSITION_CENTER);
     crosshair = CP_Image_Load("Assets/crosshair.bmp");
     darkCursor = CP_Image_Load("Assets/darkCursor.png");
+    heartIcon = CP_Image_Load("Assets/heartIcon.png");
     buttonSFX = CP_Sound_Load("Assets/buttonSFX.mp3");
 
     /* Configure selected mode and level */
@@ -1130,6 +1141,7 @@ void Game_Exit(void) {
     CP_Font_Free(gameFont);
     CP_Image_Free(crosshair);
     CP_Image_Free(darkCursor);
+    CP_Image_Free(heartIcon);
     CP_Sound_Free(buttonSFX);
 
     for (int i = 0; i < 2; i++)
