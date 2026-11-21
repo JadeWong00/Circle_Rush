@@ -42,7 +42,7 @@ typedef enum CircleType
     CIRCLE_EXTRA_HEART,
     CIRCLE_DARKNESS,
     CIRCLE_INVERTED_MOUSE,
-    CIRCLE_COLOR_BLIND,
+    CIRCLE_COLOURBLIND,
     CIRCLE_LESS_POINTS,
     CIRCLE_TYPE_COUNT //always keep last
 } CircleType;
