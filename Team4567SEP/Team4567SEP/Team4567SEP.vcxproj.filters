@@ -30,6 +30,12 @@
     <ClCompile Include="..\GameFiles\levels.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\GameFiles\credits.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\GameFiles\settings.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\GameFiles\mainMenu.h">
@@ -42,6 +48,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\GameFiles\levels.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GameFiles\credits.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GameFiles\settings.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

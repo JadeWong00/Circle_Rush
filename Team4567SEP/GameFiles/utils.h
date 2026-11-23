@@ -27,6 +27,10 @@ int DrawButton(float x, float y, float width, float height,
 
 void LockMouse(int enabled);
 
+extern float g_mouseSensitivity;
+void ResetVirtualCursor(void);
+void UpdateVirtualCursor(int locked, float* outX, float* outY);
+
 // --- THEME COLOURS ---
 #define COL_BG CP_Color_Create(15, 22, 32, 255)
 #define COL_WHITE CP_Color_Create(255, 255, 255, 255)

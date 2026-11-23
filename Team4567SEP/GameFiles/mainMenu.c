@@ -7,13 +7,14 @@
 //
 // Copyright © 2026 DigiPen, All rights reserved.
 //---------------------------------------------------------
-
+#include <stdio.h>
 #include "cprocessing.h"
 #include "mainMenu.h"
 #include "game.h"
 #include "utils.h"
 #include "levels.h"
 #include "credits.h"
+#include "settings.h"
 
 // --- BUTTON LAYOUT ---
 #define BUTTON_WIDTH 320.0f
@@ -50,12 +51,16 @@ void Main_Menu_Update(void)
 	float center_x = w / 2.0f;
 	float play_x = center_x;
 	float play_y = 350.0f;
+	float sens_x = center_x;
+	float sens_y = 490.0f;
 	float credits_x = center_x;
-	float credits_y = 520.0f;
+	float credits_y = 630.0f;
 	float exit_x = center_x;
-	float exit_y = 690.0f;
+	float exit_y = 770.0f;
+	
 
 	int play_hover;
+	int settings_hover;
 	int credits_hover;
 	int exit_hover;
 
@@ -72,13 +77,13 @@ void Main_Menu_Update(void)
 	CP_Font_DrawText(GAME_TITLE, center_x, h * 0.24f);
 
 	// --- BUTTONS ---
-
 	play_hover = DrawButton(play_x, play_y, BUTTON_WIDTH, BUTTON_HEIGHT, "PLAY", COL_GREEN);
+	settings_hover = DrawButton(sens_x, sens_y, BUTTON_WIDTH, BUTTON_HEIGHT, "SETTINGS", COL_GREEN);
 	credits_hover = DrawButton(credits_x, credits_y, BUTTON_WIDTH, BUTTON_HEIGHT, "CREDITS",COL_GREEN);
 	exit_hover = DrawButton(exit_x, exit_y, BUTTON_WIDTH, BUTTON_HEIGHT, "EXIT", COL_RED);
 
 	// --- CURSOR ---
-	DrawCursor(cursorDefault, CP_Input_GetMouseX(), CP_Input_GetMouseY());
+	DrawCursor(cursorDefault, mouse_x, mouse_y);
 
 	// --- INPUT HANDLE ---
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
@@ -87,6 +92,11 @@ void Main_Menu_Update(void)
 		{
 			CP_Sound_Play(buttonSFX);
 			CP_Engine_SetNextGameState(Mode_Selection_Init, Mode_Selection_Update, Mode_Selection_Exit);
+		}
+		else if (settings_hover)
+		{
+			CP_Sound_Play(buttonSFX);
+			CP_Engine_SetNextGameState(Settings_Init, Settings_Update, Settings_Exit);
 		}
 		else if (credits_hover)
 		{

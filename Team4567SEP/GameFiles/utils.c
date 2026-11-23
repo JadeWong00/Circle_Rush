@@ -138,3 +138,72 @@ void LockMouse(int enabled)
     (void)enabled;
 #endif
 }
+
+float g_mouseSensitivity = 1.0f;
+
+static float vcX = 0.0f;
+static float vcY = 0.0f;
+static int   vcInit = 0;
+
+void ResetVirtualCursor(void)
+{
+    vcInit = 0;
+}
+
+void UpdateVirtualCursor(int locked, float* outX, float* outY)
+{
+    float w = (float)CP_System_GetWindowWidth();
+    float h = (float)CP_System_GetWindowHeight();
+
+    if (!locked)
+    {
+        vcX = CP_Input_GetMouseX();
+        vcY = CP_Input_GetMouseY();
+        vcInit = 0;               // resync next time we lock
+        *outX = vcX;
+        *outY = vcY;
+        return;
+    }
+
+#ifdef _WIN32
+    HWND window = GetForegroundWindow();
+    RECT rect;
+
+    if (window != NULL && GetClientRect(window, &rect))
+    {
+        POINT center = { rect.right / 2, rect.bottom / 2 };
+        ClientToScreen(window, &center);
+
+        if (!vcInit)
+        {
+            // start where the real cursor currently is
+            vcX = CP_Input_GetMouseX();
+            vcY = CP_Input_GetMouseY();
+            vcInit = 1;
+        }
+        else
+        {
+            POINT p;
+            GetCursorPos(&p);
+            vcX += (float)(p.x - center.x) * g_mouseSensitivity;
+            vcY += (float)(p.y - center.y) * g_mouseSensitivity;
+        }
+
+        SetCursorPos(center.x, center.y);   // re-center every frame
+    }
+    else
+    {
+        vcX = CP_Input_GetMouseX();
+        vcY = CP_Input_GetMouseY();
+    }
+#else
+    vcX = CP_Input_GetMouseX();
+    vcY = CP_Input_GetMouseY();
+#endif
+
+    vcX = CP_Math_ClampFloat(vcX, 0.0f, w);
+    vcY = CP_Math_ClampFloat(vcY, 0.0f, h);
+
+    *outX = vcX;
+    *outY = vcY;
+}

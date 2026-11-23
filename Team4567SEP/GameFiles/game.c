@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include "levels.h"
 #include "mainMenu.h"
+#include "settings.h"
 
 Player player;
 CP_Font gameFont;
@@ -67,6 +68,7 @@ float mouseX, mouseY;
 static int circleFrame = 0;
 static int frameTotal = 3;
 static int circleColour = 0;
+static int pauseInSettings = 0;
 
 CP_Image crosshair;
 CP_Image circleImages[3][CIRCLE_CATEGORY_COUNT];
@@ -812,7 +814,7 @@ static void DrawPauseMenu(void)
     float buttonWidth = 500.0f;
     float buttonHeight = 90.0f;
 
-    //Darken screen
+    // Darken screen
     CP_Settings_RectMode(CP_POSITION_CENTER);
     CP_Settings_NoStroke();
     CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
@@ -824,32 +826,45 @@ static void DrawPauseMenu(void)
     CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
     CP_Settings_TextSize(120.0f);
     CP_Settings_Fill(COL_WHITE);
+
+    if (pauseInSettings)
+    {
+        CP_Font_DrawText("SETTINGS", centerX, centerY - 250.0f);
+
+        Settings_DrawSlider(centerX, centerY - 20.0f);
+
+        int backHover = DrawButton(centerX, centerY + 160.0f, buttonWidth, buttonHeight, "BACK", COL_RED);
+
+        if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT) && backHover)
+        {
+            CP_Sound_Play(buttonSFX);
+            pauseInSettings = 0;
+        }
+        return;
+    }
+
     CP_Font_DrawText("PAUSED", centerX, centerY - 150.0f);
 
-    float resumeY = centerY + 20.0f;
-    float menuY = centerY + 140.0f;
-
-    DrawButton(centerX, resumeY, buttonWidth, buttonHeight, "RESUME", COL_GREEN);
-    DrawButton(centerX, menuY, buttonWidth, buttonHeight, "RETURN TO MAIN MENU", COL_RED);
-
-    float mx = CP_Input_GetMouseX();
-    float my = CP_Input_GetMouseY();
+    int resumeHover = DrawButton(centerX, centerY + 20.0f, buttonWidth, buttonHeight, "RESUME", COL_GREEN);
+    int settingsHover = DrawButton(centerX, centerY + 140.0f, buttonWidth, buttonHeight, "SETTINGS", COL_YELLOW);
+    int menuHover = DrawButton(centerX, centerY + 260.0f, buttonWidth, buttonHeight, "RETURN TO MAIN MENU", COL_RED);
 
     if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
     {
-        if (IsAreaClicked(centerX, resumeY, buttonWidth, buttonHeight, mx, my))
+        if (resumeHover)
         {
             CP_Sound_Play(buttonSFX);
             gameStatus = GAME_PLAYING;
         }
-        else if (IsAreaClicked(centerX, menuY, buttonWidth, buttonHeight, mx, my))
+        else if (settingsHover)
         {
             CP_Sound_Play(buttonSFX);
-            CP_Engine_SetNextGameState(
-                Main_Menu_Init,
-                Main_Menu_Update,
-                Main_Menu_Exit
-            );
+            pauseInSettings = 1;
+        }
+        else if (menuHover)
+        {
+            CP_Sound_Play(buttonSFX);
+            CP_Engine_SetNextGameState(Main_Menu_Init, Main_Menu_Update, Main_Menu_Exit);
         }
     }
 }
@@ -857,6 +872,9 @@ static void DrawPauseMenu(void)
 void Game_Init(void)
 {
     gameStatus = GAME_PLAYING;
+    pauseInSettings = 0;
+
+    ResetVirtualCursor();
 
     circleImages[0][CATEGORY_NORMAL] =
         CP_Image_Load("Assets/circleNormal.png");
@@ -949,14 +967,37 @@ void Game_Update(void)
     float dt = CP_System_GetDt();
 
     // set mouse coordinates
-    mouseX = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseX() : CP_System_GetWindowWidth() - CP_Input_GetMouseX();
-    mouseY = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseY() : CP_System_GetWindowHeight() - CP_Input_GetMouseY();
+    //mouseX = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseX() : CP_System_GetWindowWidth() - CP_Input_GetMouseX();
+    //mouseY = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseY() : CP_System_GetWindowHeight() - CP_Input_GetMouseY();
+    float w = (float)CP_System_GetWindowWidth();
+    float h = (float)CP_System_GetWindowHeight();
+    float cx, cy;
 
+    UpdateVirtualCursor(gameStatus == GAME_PLAYING && CP_System_GetWindowFocus(), &cx, &cy);
+
+    if (IsEffectActive(CIRCLE_INVERTED_MOUSE) && gameStatus == GAME_PLAYING)
+    {
+        mouseX = w - cx;
+        mouseY = h - cy;
+    }
+    else
+    {
+        mouseX = cx;
+        mouseY = cy;
+    }
     //pause game
     if (CP_Input_KeyTriggered(KEY_ESCAPE))
     {
-        if (gameStatus == GAME_PLAYING)      gameStatus = GAME_PAUSED;
-        else if (gameStatus == GAME_PAUSED)  gameStatus = GAME_PLAYING;
+        if (gameStatus == GAME_PLAYING)
+        {
+            gameStatus = GAME_PAUSED;
+            pauseInSettings = 0;
+        }
+        else if (gameStatus == GAME_PAUSED)
+        {
+            if (pauseInSettings) pauseInSettings = 0;
+            else gameStatus = GAME_PLAYING;
+        }
     }
 
     //Game status for freeze
