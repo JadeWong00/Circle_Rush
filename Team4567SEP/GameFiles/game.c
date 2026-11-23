@@ -32,6 +32,9 @@ float spawnTimer;
 #define POINT_DRAIN_INTERVAL 1.0f  
 #define POINT_DRAIN_AMOUNT   1
 
+#define INTRO_DURATION 5.0f
+static float introTimer = 0.0f;
+
 static float pointDrainTimer = 0.0f;
 
 //the counters for the combo featre
@@ -354,8 +357,8 @@ static void SetupLevelDifficulty(void)
         circleScale = 1.8f - (level - 1) * 0.25f;
 
         /* Gradually increase movement */
-        circleMinSpeed = 30.0f + (level - 1) * 20.0f;
-        circleMaxSpeed = 70.0f + (level - 1) * 20.0f;
+        circleMinSpeed = 150.0f + (level - 1) * 20.0f;
+        circleMaxSpeed = 200.0f + (level - 1) * 20.0f;
 
         spawnInterval = 1.2f;
     }
@@ -365,8 +368,8 @@ static void SetupLevelDifficulty(void)
         circleScale = 1.5f;
 
         /* Increase target speed */
-        circleMinSpeed = 80.0f + (level - 1) * 40.0f;
-        circleMaxSpeed = 130.0f + (level - 1) * 40.0f;
+        circleMinSpeed = 170.0f + (level - 1) * 40.0f;
+        circleMaxSpeed = 220.0f + (level - 1) * 40.0f;
 
         /* Spawn more frequently */
         spawnInterval = 1.5f - (level - 1) * 0.2f;
@@ -375,8 +378,8 @@ static void SetupLevelDifficulty(void)
     {
         circleScale = 1.5f;
 
-        circleMinSpeed = 80.0f;
-        circleMaxSpeed = 150.0f;
+        circleMinSpeed = 140.0f;
+        circleMaxSpeed = 200.0f;
 
         spawnInterval = 1.0f;
 
@@ -869,10 +872,61 @@ static void DrawPauseMenu(void)
     }
 }
 
+static void DrawIntro(void)
+{
+    char text[96];
+    const char* modeName = "AIM";
+    const char* tip = "Targets get smaller each level";
+
+    float centerX = CP_System_GetWindowWidth() / 2.0f;
+    float centerY = CP_System_GetWindowHeight() / 2.0f;
+
+    if (selectedMode == MODE_RUSH)
+    {
+        modeName = "RUSH";
+        tip = "Targets move and spawn faster each level";
+    }
+    else if (selectedMode == MODE_TRICK)
+    {
+        modeName = "TRICK";
+        tip = "Watch out for penalties and debuffs";
+    }
+
+    // dim the playfield
+    CP_Settings_RectMode(CP_POSITION_CENTER);
+    CP_Settings_NoStroke();
+    CP_Settings_Fill(CP_Color_Create(0, 0, 0, 200));
+    CP_Graphics_DrawRect(centerX, centerY,
+        (float)CP_System_GetWindowWidth(),
+        (float)CP_System_GetWindowHeight());
+
+    CP_Font_Set(gameFont);
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+
+    CP_Settings_Fill(COL_GREEN);
+    CP_Settings_TextSize(120.0f);
+    snprintf(text, sizeof(text), "%s - LEVEL %d", modeName, selectedLevel);
+    CP_Font_DrawText(text, centerX, centerY - 200.0f);
+
+    CP_Settings_Fill(COL_WHITE);
+    CP_Settings_TextSize(90.0f);
+    snprintf(text, sizeof(text), "Reach %d points in %d seconds", targetScore, (int)levelTimeLimit);
+    CP_Font_DrawText(text, centerX, centerY - 60.0f);
+
+    CP_Settings_TextSize(60.0f);
+    CP_Font_DrawText(tip, centerX, centerY + 40.0f);
+
+    CP_Settings_Fill(COL_YELLOW);
+    CP_Settings_TextSize(160.0f);
+    snprintf(text, sizeof(text), "%d", (int)ceilf(introTimer));
+    CP_Font_DrawText(text, centerX, centerY + 200.0f);
+}
 void Game_Init(void)
 {
     gameStatus = GAME_PLAYING;
+    introTimer = INTRO_DURATION;
     pauseInSettings = 0;
+
 
     ResetVirtualCursor();
 
@@ -1000,8 +1054,16 @@ void Game_Update(void)
         }
     }
 
+    // count down the intro (only while not paused)
+    int introActive = (introTimer > 0.0f);
+    if (gameStatus == GAME_PLAYING && introActive)
+    {
+        introTimer -= dt;
+        if (introTimer < 0.0f) introTimer = 0.0f;
+    }
+
     //Game status for freeze
-    if (gameStatus == GAME_PLAYING)
+    if (gameStatus == GAME_PLAYING && !introActive)
     {
 
         // Update timer
@@ -1138,6 +1200,12 @@ void Game_Update(void)
     {
         DrawPauseMenu();
     }
+
+    if (gameStatus == GAME_PLAYING && introTimer > 0.0f)
+    {
+        DrawIntro();
+    }
+
     LockMouse(gameStatus == GAME_PLAYING &&
         CP_System_GetWindowFocus());
 
@@ -1147,21 +1215,10 @@ void Game_Update(void)
         mouseY
     );
 
-    if (gameStatus == GAME_PLAYING)
+    if (gameStatus == GAME_PLAYING && introTimer <= 0.0f)
     {
         DrawEffectsTimer();
         DrawCombo();
-        char banner[64];
-        static int frames = 0;
-        sprintf_s(banner, sizeof(banner), "GET %d BEFORE TIME IS UP!", targetScore);
-        CP_Settings_TextSize(80.0f);
-        CP_Settings_Fill(COL_WHITE);
-        if (frameTimer > dt && frames < 3)
-        {
-            frameTimer = 0;
-            frames++;
-        }
-        CP_Font_DrawText(banner, CP_System_GetWindowWidth() / 2.0f, HUD_HEIGHT * 1.0f + (frames * CP_System_GetWindowHeight() / 3.5f));
 
         if (0.0f <= player.timeRemaining && player.timeRemaining <= 5.0f)
         {

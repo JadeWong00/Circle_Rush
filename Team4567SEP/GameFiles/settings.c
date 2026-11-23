@@ -16,7 +16,7 @@
 // --- SLIDER SETTINGS ---
 #define SENS_MIN        0.25f
 #define SENS_MAX        3.0f
-#define SENS_STEP       0.05f      // slider snaps to this increment
+#define SENS_STEP       0.05f
 #define SENS_DEFAULT    1.0f
 
 #define SLIDER_WIDTH    700.0f
@@ -74,13 +74,11 @@ void Settings_DrawSlider(float centerX, float sliderY)
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
 	CP_Settings_NoStroke();
 
-	// label
 	CP_Settings_Fill(COL_WHITE);
 	CP_Settings_TextSize(80.0f);
 	snprintf(text, sizeof(text), "MOUSE SENSITIVITY: %.2fx", g_mouseSensitivity);
 	CP_Font_DrawText(text, centerX, sliderY - 90.0f);
 
-	// track + fill
 	CP_Settings_Fill(CP_Color_Create(40, 60, 80, 255));
 	CP_Graphics_DrawRect(centerX, sliderY, SLIDER_WIDTH, SLIDER_HEIGHT);
 	CP_Settings_Fill(COL_GREEN);
