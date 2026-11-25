@@ -127,8 +127,14 @@ static int IsEffectActive(CircleType type)
 static void StartEffect(CircleType type)
 {
     duration = (float)(rand() % 3 + 3);
-    effectTimer[type] += duration;
-    effectTimerMax[type] = effectTimer[type];
+    if (IsEffectActive(CIRCLE_LOSE_HEART) || IsEffectActive(CIRCLE_LOSE_TIME) || IsEffectActive(CIRCLE_LOSE_POINTS))
+    {
+        effectTimer[type] = 1.5f;
+    }
+    else {
+            effectTimer[type] += duration;
+            effectTimerMax[type] = effectTimer[type];
+        };
 }
 
 //update time each time
@@ -185,15 +191,18 @@ CIRCLE_EXTRA_HEART
         break;
 
     case CIRCLE_LOSE_POINTS:
+        StartEffect(circle->type);
         player.points -= circle->pointValue;
 
         if (player.points < 0) { player.points = 0; }
         break;
     case CIRCLE_LOSE_HEART:
+        StartEffect(circle->type);
         if (player.hearts > 0) { player.hearts--; }
         break;
 
     case CIRCLE_LOSE_TIME:
+        StartEffect(circle->type);
         player.timeRemaining -= timeChanger;
         if (player.timeRemaining < 0) { player.timeRemaining = 0; }
         break;
@@ -237,7 +246,6 @@ static int CheckStatus(int target, const Player* player)
     //default
     return 0;
 }
-
 
 static CircleType RandomCircleType(const CircleType types[], size_t count)
 {
@@ -627,8 +635,10 @@ static void DrawCombo(void)
     CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
     CP_Settings_RectMode(CP_POSITION_CENTER);
     CP_Settings_NoStroke();
-    CP_Settings_Fill(COL_YELLOW);
+    CP_Settings_Fill(CP_Color_Create(80, 40, 10, 200));
+    CP_Graphics_DrawRect((float)CP_System_GetWindowWidth() * 0.95f, y, (float)CP_System_GetWindowWidth() / 5.0f, (float)CP_System_GetWindowHeight() / 5.0f);
 
+    CP_Settings_Fill(COL_YELLOW);
     CP_Settings_TextSize(70.0f);
     snprintf(text, sizeof(text), "COMBO x%d", comboCount);
     CP_Font_DrawText(text, rx, y);
@@ -649,6 +659,9 @@ static const char* GetEffectName(CircleType type)
     case CIRCLE_DARKNESS:       return "DARKNESS";
     case CIRCLE_INVERTED_MOUSE: return "INVERTED";
     case CIRCLE_COLOURBLIND:    return "COLOR BLIND";
+    case CIRCLE_LOSE_HEART:     return "LIFE LOST";
+    case CIRCLE_LOSE_TIME:      return "TIME LOST";
+    case CIRCLE_LOSE_POINTS:    return "POINTS LOST";
     default:                    return "";
     }
 }
@@ -662,8 +675,6 @@ static void DrawEffectsTimer(void)
     const float startX = 10.0f;
     const float boxY = HUD_HEIGHT + gap + boxH / 2.0f;
 
-    float rx = CP_System_GetWindowWidth() - 20.0f;
-    float y = HUD_HEIGHT + 40.0f;
     int slot = 0;
 
     CP_Settings_RectMode(CP_POSITION_CENTER);
@@ -673,29 +684,73 @@ static void DrawEffectsTimer(void)
 
     for (int i = 0; i < CIRCLE_TYPE_COUNT; i++)
     {
-        if (!IsEffectActive(i)) continue;
 
-        float boxX = startX + boxW / 2.0f + slot * (boxW + gap);
+        if (IsEffectActive(i))
+        {
+            if (i >= CIRCLE_LOSE_POINTS && i <= CIRCLE_LOSE_TIME) continue;
 
-        if (i == CIRCLE_DOUBLE_POINTS)
-            CP_Settings_Fill(CP_Color_Create(20, 90, 40, 200));
-        else
-            CP_Settings_Fill(CP_Color_Create(110, 25, 25, 200));
-        CP_Graphics_DrawRect(boxX, boxY, boxW, boxH);
+            float boxX = startX + boxW / 2.0f + slot * (boxW + gap);
 
-        CP_Settings_Fill(COL_WHITE);
-        CP_Settings_TextSize(60.0f);
-        CP_Font_DrawText(GetEffectName(i), boxX, boxY - 0.10f * boxY);
+            if (i == CIRCLE_DOUBLE_POINTS)
+                CP_Settings_Fill(CP_Color_Create(20, 90, 40, 200));
+            else
+                CP_Settings_Fill(CP_Color_Create(110, 25, 25, 200));
+            CP_Graphics_DrawRect(boxX, boxY, boxW, boxH);
 
-        //snprintf(text, sizeof(text), "%.1fs", effectTimer[i]);
-        //CP_Settings_TextSize(64.0f);
-        //CP_Font_DrawText(text, boxX, boxY + 0.15f * boxY);
-        float barMax = 0.9f * boxW;
-        float barW = (effectTimer[i] / effectTimerMax[i]) * barMax;
-        CP_Graphics_DrawRect(boxX, boxY + 0.15f * boxY, barW, boxY / 10.0f);
+            CP_Settings_Fill(COL_WHITE);
+            CP_Settings_TextSize(60.0f);
+            CP_Font_DrawText(
+                GetEffectName(i),
+                boxX,
+                boxY - 0.10f * boxY);
 
-        slot++;
+            float barMax = 0.9f * boxW;
+
+            float barW = (effectTimer[i] / effectTimerMax[i]) * barMax;
+            CP_Graphics_DrawRect(boxX, boxY + 0.15f * boxY, barW, boxY / 10.0f);
+
+            slot++;
+        };
     }
+}
+
+static void DrawEffectsBanner(void)
+{
+    char text[32];
+    const float boxW = CP_System_GetWindowWidth() * 0.2f;
+    const float boxH = CP_System_GetWindowHeight() / 8.0f;
+    const float gap = 10.0f;
+    const float startY = HUD_HEIGHT;
+    const float boxX = CP_System_GetWindowWidth() / 2.0f;
+
+    int slot = 0;
+
+    CP_Settings_RectMode(CP_POSITION_CENTER);
+    CP_Settings_NoStroke();
+    CP_Font_Set(gameFont);
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+
+    for (int i = 0; i < CIRCLE_TYPE_COUNT; i++)
+    {
+        if (IsEffectActive(i) && (i >= CIRCLE_LOSE_POINTS && i <= CIRCLE_LOSE_TIME)
+            )
+        {
+
+            float boxY = startY + boxH / 2.0f + slot * (boxH + gap);
+
+            CP_Settings_Fill(CP_Color_Create(110, 25, 25, 200));
+            CP_Graphics_DrawRect(boxX, boxY, boxW, boxH);
+
+            CP_Settings_Fill(COL_WHITE);
+            CP_Settings_TextSize(80.0f);
+            CP_Font_DrawText(
+                GetEffectName(i),
+                boxX,
+                boxY);
+
+            slot++;
+        };
+    };
 }
 
 static void DrawResultScreen(void)
@@ -916,11 +971,12 @@ static void DrawIntro(void)
     CP_Settings_TextSize(60.0f);
     CP_Font_DrawText(tip, centerX, centerY + 40.0f);
 
-    CP_Settings_Fill(COL_YELLOW);
+    CP_Settings_Fill(COL_WHITE);
     CP_Settings_TextSize(160.0f);
     snprintf(text, sizeof(text), "%d", (int)ceilf(introTimer));
     CP_Font_DrawText(text, centerX, centerY + 200.0f);
 }
+
 void Game_Init(void)
 {
     gameStatus = GAME_PLAYING;
@@ -1218,6 +1274,7 @@ void Game_Update(void)
     if (gameStatus == GAME_PLAYING && introTimer <= 0.0f)
     {
         DrawEffectsTimer();
+        DrawEffectsBanner();
         DrawCombo();
 
         if (0.0f <= player.timeRemaining && player.timeRemaining <= 5.0f)
