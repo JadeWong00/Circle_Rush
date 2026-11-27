@@ -39,6 +39,10 @@ static float pointDrainTimer = 0.0f;
 #define COMBO_MAX_MULT   3.0f
 #define COMBO_WINDOW     2.5f
 
+#define UNLIMITED_TIME_BONUS 15.0f
+#define UNLIMITED_MAX_TIME 120.0f
+
+static int unlimitedStage = 1;
 
 /* Level difficulty settings */
 static float circleScale = 1.5f;
@@ -184,8 +188,18 @@ CIRCLE_EXTRA_HEART
 
         if (player.points < 0) { player.points = 0; }
         break;
+    //case CIRCLE_LOSE_HEART:
+    //    if (player.hearts > 0) { player.hearts--; }
+    //    break;
+
     case CIRCLE_LOSE_HEART:
-        if (player.hearts > 0) { player.hearts--; }
+        if (selectedLevel != LEVEL_UNLIMITED)
+        {
+            if (player.hearts > 0)
+            {
+                player.hearts--;
+            }
+        }
         break;
 
     case CIRCLE_LOSE_TIME:
@@ -331,12 +345,73 @@ static int CreateRandomCircle(void)
     return -1;
 }
 
+//static void SetupLevelDifficulty(void)
+//{
+//    int level = selectedLevel;
+//
+//    /* Keep level between 1 and 5 */
+//    if (level < 1) level = 1; else if (level > 5) level = 5;
+//
+//    /* Default settings */
+//    circleScale = 1.5f;
+//    circleMinSpeed = 100.0f;
+//    circleMaxSpeed = 200.0f;
+//    spawnInterval = 1.0f;
+//    levelTimeLimit = 60.0f;
+//    targetScore = 200 + (level - 1) * 100;
+//
+//    if (selectedMode == MODE_AIM)
+//    {
+//        /* Targets become smaller */
+//        circleScale = 1.8f - (level - 1) * 0.25f;
+//
+//        /* Gradually increase movement */
+//        circleMinSpeed = 30.0f + (level - 1) * 20.0f;
+//        circleMaxSpeed = 70.0f + (level - 1) * 20.0f;
+//
+//        spawnInterval = 1.2f;
+//    }
+//    else if (selectedMode == MODE_RUSH)
+//    {
+//        /* Keep circle size unchanged */
+//        circleScale = 1.5f;
+//
+//        /* Increase target speed */
+//        circleMinSpeed = 80.0f + (level - 1) * 40.0f;
+//        circleMaxSpeed = 130.0f + (level - 1) * 40.0f;
+//
+//        /* Spawn more frequently */
+//        spawnInterval = 1.5f - (level - 1) * 0.2f;
+//    }
+//    else if (selectedMode == MODE_TRICK)
+//    {
+//        circleScale = 1.5f;
+//
+//        circleMinSpeed = 80.0f;
+//        circleMaxSpeed = 150.0f;
+//
+//        spawnInterval = 1.0f;
+//
+//        /* Special effects will be added later */
+//    }
+//}
+
+
 static void SetupLevelDifficulty(void)
 {
     int level = selectedLevel;
 
-    /* Keep level between 1 and 5 */
-    if (level < 1) level = 1; else if (level > 5) level = 5;
+    if (level < 1)
+        level = 1;
+
+    /* Additional difficulty after Level 5 */
+    int extra = level > 5 ? level - 5 : 0;
+
+    /* Cap extra difficulty increases for playability */
+    int difficultyExtra = extra;
+
+    if (difficultyExtra > 20)
+        difficultyExtra = 20;
 
     /* Default settings */
     circleScale = 1.5f;
@@ -344,42 +419,59 @@ static void SetupLevelDifficulty(void)
     circleMaxSpeed = 200.0f;
     spawnInterval = 1.0f;
     levelTimeLimit = 60.0f;
-    targetScore = 200 + (level - 1) * 100;
+
+    /* Prevent score arithmetic overflowing */
+    if (level > 1000000)
+        targetScore = 100000000;
+    else
+        targetScore = 200 + (level - 1) * 100;
 
     if (selectedMode == MODE_AIM)
     {
-        /* Targets become smaller */
-        circleScale = 1.8f - (level - 1) * 0.25f;
-
-        /* Gradually increase movement */
-        circleMinSpeed = 30.0f + (level - 1) * 20.0f;
-        circleMaxSpeed = 70.0f + (level - 1) * 20.0f;
-
-        spawnInterval = 1.2f;
+        if (level <= 5)
+        {
+            circleScale = 1.8f - (level - 1) * 0.25f;
+            circleMinSpeed = 30.0f + (level - 1) * 20.0f;
+            circleMaxSpeed = 70.0f + (level - 1) * 20.0f;
+            spawnInterval = 1.2f;
+        }
+        else
+        {
+            circleScale = 0.8f - difficultyExtra * 0.01f;
+            circleMinSpeed = 110.0f + difficultyExtra * 12.0f;
+            circleMaxSpeed = 150.0f + difficultyExtra * 12.0f;
+            spawnInterval = 1.2f - difficultyExtra * 0.03f;
+        }
     }
     else if (selectedMode == MODE_RUSH)
     {
-        /* Keep circle size unchanged */
         circleScale = 1.5f;
 
-        /* Increase target speed */
-        circleMinSpeed = 80.0f + (level - 1) * 40.0f;
-        circleMaxSpeed = 130.0f + (level - 1) * 40.0f;
-
-        /* Spawn more frequently */
-        spawnInterval = 1.5f - (level - 1) * 0.2f;
+        if (level <= 5)
+        {
+            circleMinSpeed = 80.0f + (level - 1) * 40.0f;
+            circleMaxSpeed = 130.0f + (level - 1) * 40.0f;
+            spawnInterval = 1.5f - (level - 1) * 0.2f;
+        }
+        else
+        {
+            circleMinSpeed = 240.0f + difficultyExtra * 12.0f;
+            circleMaxSpeed = 290.0f + difficultyExtra * 12.0f;
+            spawnInterval = 0.7f - difficultyExtra * 0.02f;
+        }
     }
     else if (selectedMode == MODE_TRICK)
     {
         circleScale = 1.5f;
 
-        circleMinSpeed = 80.0f;
-        circleMaxSpeed = 150.0f;
-
-        spawnInterval = 1.0f;
-
-        /* Special effects will be added later */
+        circleMinSpeed = 80.0f + difficultyExtra * 10.0f;
+        circleMaxSpeed = 150.0f + difficultyExtra * 10.0f;
+        spawnInterval = 1.0f - difficultyExtra * 0.025f;
     }
+
+    /* Keep spawning at a manageable rate */
+    if (spawnInterval < 0.25f)
+        spawnInterval = 0.25f;
 }
 
 static void UpdateCircles(float dt)
@@ -579,16 +671,21 @@ static void DrawHUD(void)
     // Hearts
     //snprintf(text, sizeof(text), "Hearts: %d", player.hearts);
     //CP_Font_DrawText(text, spacing * 2.5f, y);
-    for (int i = 0; i < player.hearts; i++)
+    /* Only display hearts in normal Levels 1–5 */
+    if (selectedLevel != LEVEL_UNLIMITED)
     {
-        CP_Image_Draw(
-            heartIcon,
-            spacing * 2.15f + (i * (CP_Image_GetWidth(heartIcon) * 0.15f)),
-            y,
-            CP_Image_GetWidth(heartIcon) * 0.15f,
-            CP_Image_GetHeight(heartIcon) * 0.15f,
-            255);
-    };
+        for (int i = 0; i < player.hearts; i++)
+        {
+            CP_Image_Draw(
+                heartIcon,
+                spacing * 2.15f + (i * (CP_Image_GetWidth(heartIcon) * 0.15f)),
+                y,
+                CP_Image_GetWidth(heartIcon) * 0.15f,
+                CP_Image_GetHeight(heartIcon) * 0.15f,
+                255
+            );
+        }
+    }
 
     //Mode
     if (selectedMode == MODE_RUSH)
@@ -600,8 +697,16 @@ static void DrawHUD(void)
     snprintf(text, sizeof(text), "Mode: %s", modeName);
     CP_Font_DrawText(text, spacing * 3.5f, y);
 
-    // Level
-    snprintf(text, sizeof(text), "Level: %d", selectedLevel);
+    /* Level / Unlimited stage */
+    if (selectedLevel == LEVEL_UNLIMITED)
+    {
+        snprintf(text, sizeof(text), "Stage: %d", unlimitedStage);
+    }
+    else
+    {
+        snprintf(text, sizeof(text), "Level: %d", selectedLevel);
+    }
+
     CP_Font_DrawText(text, spacing * 4.5f, y);
 
     // Target
@@ -746,7 +851,7 @@ static void DrawResultScreen(void)
     backHover = DrawButton(
         backX, buttonY,
         buttonWidth, buttonHeight,
-        "BACK TO LEVELS", COL_RED
+        "LEVELS", COL_RED
     );
 
     // Retry current level
@@ -756,13 +861,13 @@ static void DrawResultScreen(void)
         "RETRY", COL_YELLOW
     );
 
-    // Next level (only if player wins and level < 5)
+    // // Next level (available after winning, including endless levels)
     if (canNext)
     {
         nextHover = DrawButton(
             nextX, buttonY,
             buttonWidth, buttonHeight,
-            "NEXT LEVEL", COL_GREEN
+            "NEXT", COL_GREEN
         );
     }
 
@@ -795,11 +900,7 @@ static void DrawResultScreen(void)
             selectedLevel++;
 
             CP_Sound_Play(buttonSFX);
-            CP_Engine_SetNextGameStateForced(
-                Game_Init,
-                Game_Update,
-                Game_Exit
-            );
+            CP_Engine_SetNextGameStateForced(Game_Init, Game_Update,Game_Exit);
             return;
         }
     }
@@ -921,6 +1022,13 @@ void Game_Init(void)
     /* Configure selected mode and level */
     SetupLevelDifficulty();
 
+    if (selectedLevel == LEVEL_UNLIMITED)
+    {
+        unlimitedStage = 1;
+        targetScore = 200;
+        levelTimeLimit = 60.0f;
+    }
+
     /* Initialize player */
     player.points = 0;
     player.hearts = 3;
@@ -939,6 +1047,71 @@ void Game_Init(void)
     for (int i = 0; i < CIRCLE_TYPE_COUNT; i++)
     {
         effectTimer[i] = 0.0f;
+    }
+}
+
+
+static void UpdateUnlimitedProgress(void)
+{
+    if (selectedLevel != LEVEL_UNLIMITED)
+    {
+        return;
+    }
+
+    /* Check if player reached the current goal */
+    if (player.points >= targetScore)
+    {
+        /* Advance to the next stage */
+        if (unlimitedStage < 1000000)
+        {
+            unlimitedStage++;
+        }
+
+        /* Give additional time */
+        player.timeRemaining += UNLIMITED_TIME_BONUS;
+
+        if (player.timeRemaining > UNLIMITED_MAX_TIME)
+        {
+            player.timeRemaining = UNLIMITED_MAX_TIME;
+        }
+
+        /* Increase the next target score */
+        if (targetScore < 100000000)
+        {
+            targetScore += 100;
+        }
+
+        /* Increase circle movement speed */
+        if (circleMinSpeed < 350.0f)
+        {
+            circleMinSpeed += 10.0f;
+
+            if (circleMinSpeed > 350.0f)
+                circleMinSpeed = 350.0f;
+        }
+
+        if (circleMaxSpeed < 450.0f)
+        {
+            circleMaxSpeed += 10.0f;
+
+            if (circleMaxSpeed > 450.0f)
+                circleMaxSpeed = 450.0f;
+        }
+
+        /* Reduce spawn interval */
+        if (spawnInterval > 0.3f)
+        {
+            spawnInterval -= 0.03f;
+
+            if (spawnInterval < 0.3f)
+                spawnInterval = 0.3f;
+        }
+
+        /* Apply faster spawning */
+        if (spawnTimer > spawnInterval)
+        {
+            spawnTimer = spawnInterval;
+        }
     }
 }
 
@@ -1015,42 +1188,60 @@ void Game_Update(void)
                 ApplyCircleEffect(&circles[clickedIndex]);
                 CP_Sound_Play(circleSounds[circles[clickedIndex].category]);
 
-                        circleFrame++;
-                        frameTimer = 0.0f;
-                   
-                    circleFrame = (circleFrame >= frameTotal) ? 0 : circleFrame;
-                    CP_Image_DrawSubImage
-                    (
-                        circleImages[circleColour][circles[clickedIndex].category],
-                        circles[clickedIndex].positionX,
-                        circles[clickedIndex].positionY,
-                        circles[clickedIndex].radius * 2.0f * 1.2f,
-                        circles[clickedIndex].radius * 2.0f * 1.2f,
-                        (frameTotal - 1) * 500.0f,
-                        0.0f,
-                        frameTotal * 500.0f,
-                        500.0f,
-                        255
-                    );
+                circleFrame++;
+                frameTimer = 0.0f;
+
+                circleFrame = (circleFrame >= frameTotal) ? 0 : circleFrame;
+                CP_Image_DrawSubImage
+                (
+                    circleImages[circleColour][circles[clickedIndex].category],
+                    circles[clickedIndex].positionX,
+                    circles[clickedIndex].positionY,
+                    circles[clickedIndex].radius * 2.0f * 1.2f,
+                    circles[clickedIndex].radius * 2.0f * 1.2f,
+                    (frameTotal - 1) * 500.0f,
+                    0.0f,
+                    frameTotal * 500.0f,
+                    500.0f,
+                    255
+                );
             }
         }
 
-        // Check win/lose conditions
-        int status = CheckStatus(targetScore, &player);
 
-        if (status == 1)
+        if (selectedLevel == LEVEL_UNLIMITED)
         {
-            gameStatus = GAME_WIN;
-            //printf("YOU WIN!\n");
+            if (player.timeRemaining <= 0.0f)
+            {
+                gameStatus = GAME_LOSE;
+            }
+            else
+            {
+                UpdateUnlimitedProgress();
+            }
         }
-        else if (status == -1)
+        else
         {
-            gameStatus = GAME_LOSE;
-            //printf("YOU LOSE!\n");
-        }  
+            /* Normal Levels 1–5 */
+            int status = CheckStatus(targetScore, &player);
+
+            if (status == 1)
+            {
+                gameStatus = GAME_WIN;
+
+                /* Unlock Unlimited after completing Level 5 */
+                if (selectedLevel == 5)
+                {
+                    unlimitedUnlocked[selectedMode] = 1;
+                }
+            }
+            else if (status == -1)
+            {
+                gameStatus = GAME_LOSE;
+            }
+        }
     }
 
-    
     //circle gene
     for (int i = 0; i < MAX_CIRCLES; i++)
     {
@@ -1136,7 +1327,8 @@ void Game_Update(void)
     DrawHUD();
 }
 
-void Game_Exit(void) {
+void Game_Exit(void) 
+{
     LockMouse(0);
     CP_Font_Free(gameFont);
     CP_Image_Free(crosshair);
@@ -1157,4 +1349,3 @@ void Game_Exit(void) {
         CP_Sound_Free(circleSounds[i]);
     };
 }
-

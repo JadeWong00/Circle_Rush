@@ -10,6 +10,7 @@
 
 #ifndef LEVELS_H
 #define LEVELS_H
+#define LEVEL_UNLIMITED 6
 
 typedef enum GameMode
 {
@@ -18,16 +19,17 @@ typedef enum GameMode
     MODE_TRICK
 } GameMode;
 
-/* Current selected mode and level */
+/* Selected mode and level */
 extern GameMode selectedMode;
 extern int selectedLevel;
+extern int unlimitedUnlocked[3];
 
-/* Mode selection screen */
+/* Mode Selection */
 void Mode_Selection_Init(void);
 void Mode_Selection_Update(void);
 void Mode_Selection_Exit(void);
 
-/* Level selection screen */
+/* Level Selection */
 void Level_Selection_Init(void);
 void Level_Selection_Update(void);
 void Level_Selection_Exit(void);

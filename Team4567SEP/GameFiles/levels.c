@@ -26,6 +26,7 @@
 /* Store selected mode and level */
 GameMode selectedMode = MODE_AIM;
 int selectedLevel = 1;
+int unlimitedUnlocked[3] = { 0, 0, 0 };
 
 /* Screen font */
 static CP_Font levelFont;
@@ -202,6 +203,15 @@ void Level_Selection_Update(void)
         );
     }
 
+    int unlimitedHover = DrawButton(
+        centerX,
+        620.0f,
+        400.0f,
+        100.0f,
+        "UNLIMITED",
+        COL_GREEN
+    );
+
     /* BACK */
     backHover = DrawButton(
         150.0f, 805.0f,
@@ -234,6 +244,21 @@ void Level_Selection_Update(void)
 
                 return;
             }
+        }
+
+        if (unlimitedHover)
+        {
+            selectedLevel = LEVEL_UNLIMITED;
+
+            CP_Sound_Play(buttonSFX);
+
+            CP_Engine_SetNextGameState(
+                Game_Init,
+                Game_Update,
+                Game_Exit
+            );
+
+            return;
         }
     }
 }
