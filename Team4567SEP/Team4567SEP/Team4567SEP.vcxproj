@@ -115,6 +115,7 @@ xcopy "$(SolutionDir)Extern\CProcessing\lib\x64\fmod.dll" "$(OutDir)" /s /r /y /
     <ClCompile Include="..\GameFiles\levels.c" />
     <ClCompile Include="..\GameFiles\main.c" />
     <ClCompile Include="..\GameFiles\mainMenu.c" />
+    <ClCompile Include="..\GameFiles\settings.c" />
     <ClCompile Include="..\GameFiles\utils.c" />
   </ItemGroup>
   <ItemGroup>
@@ -122,6 +123,7 @@ xcopy "$(SolutionDir)Extern\CProcessing\lib\x64\fmod.dll" "$(OutDir)" /s /r /y /
     <ClInclude Include="..\GameFiles\game.h" />
     <ClInclude Include="..\GameFiles\levels.h" />
     <ClInclude Include="..\GameFiles\mainMenu.h" />
+    <ClInclude Include="..\GameFiles\settings.h" />
     <ClInclude Include="..\GameFiles\utils.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

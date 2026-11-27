@@ -31,8 +31,9 @@ int unlimitedUnlocked[3] = { 0, 0, 0 };
 /* Screen font */
 static CP_Font levelFont;
 
-/* Custom cursor */
-static CP_Image levelCursor;
+/* Custom cursor and instructions menu */
+static CP_Image levelCursor, howTo;
+int howToActive = 0;
 
 static CP_Sound buttonSFX;
 
@@ -48,17 +49,23 @@ void Mode_Selection_Init(void)
 
     /* Load custom cursor */
     levelCursor = CP_Image_Load("Assets/curDefault.bmp");
+    howTo = CP_Image_Load("Assets/instructions.png");
     CP_Settings_ImageMode(CP_POSITION_CORNER);
+    howToActive = 0;
 }
 
 void Mode_Selection_Update(void)
 {
+    UpdateMenuCursor();
+
+
     float centerX = CP_System_GetWindowWidth() / 2.0f;
 
     int aimHover;
     int rushHover;
     int trickHover;
     int backHover;
+    int howtoHover, doneHover;
 
     CP_Graphics_ClearBackground(COL_BG);
 
@@ -66,14 +73,14 @@ void Mode_Selection_Update(void)
 
     CP_Font_Set(levelFont);
 
-    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER,CP_TEXT_ALIGN_V_MIDDLE);
+    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
 
     /* Title */
     CP_Settings_NoStroke();
     CP_Settings_Fill(COL_GREEN);
     CP_Settings_TextSize(100.0f);
 
-    CP_Font_DrawText("SELECT MODE",centerX, 150.0f);
+    CP_Font_DrawText("SELECT MODE", centerX, 150.0f);
 
     /* AIM */
     aimHover = DrawButton(
@@ -107,34 +114,68 @@ void Mode_Selection_Update(void)
         COL_RED
     );
 
+    howtoHover = DrawButton(
+        (float)CP_System_GetWindowWidth() - 200.0f, 805.0f,
+        1.5 * BACK_WIDTH, BACK_HEIGHT,
+        "HOW TO PLAY",
+        COL_GREEN
+    );
+
+    if (howToActive)
+    {
+        CP_Image_Draw(howTo, 0.0f, 0.0f, (float)CP_Image_GetWidth(howTo), (float)CP_Image_GetHeight(howTo), 255);
+
+        doneHover = DrawButton(
+            centerX, 805.0f,
+            BACK_WIDTH, BACK_HEIGHT,
+            "GOT IT",
+            COL_GREEN);
+
+        if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT) && doneHover)
+        {
+            CP_Sound_Play(buttonSFX);
+            howToActive = 0;
+        };
+    };
+
     /* Draw custom cursor */
-    DrawCursor(levelCursor, CP_Input_GetMouseX(), CP_Input_GetMouseY());
+    DrawCursor(levelCursor, g_cursorX, g_cursorY);
 
     /* Handle mouse clicks */
     if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
     {
-        if (backHover) {
+        if (backHover)
+        {
             CP_Sound_Play(buttonSFX);
             CP_Engine_SetNextGameState(Main_Menu_Init, Main_Menu_Update, Main_Menu_Exit);
         }
-        else {
-            if (aimHover || rushHover || trickHover) {
+        else if (howtoHover)
+        {
+            CP_Sound_Play(buttonSFX);
+            howToActive = 1;
+        }
+        else
+        {
+            if (aimHover || rushHover || trickHover)
+            {
                 if (aimHover) selectedMode = MODE_AIM;
                 else if (rushHover) selectedMode = MODE_RUSH;
                 else if (trickHover) selectedMode = MODE_TRICK;
 
                 CP_Sound_Play(buttonSFX);
                 CP_Engine_SetNextGameState(Level_Selection_Init, Level_Selection_Update, Level_Selection_Exit);
-            }
-        }
-    }
+            };
+        };
+    };
 }
+
 
 void Mode_Selection_Exit(void)
 {
     CP_Font_Free(levelFont);
     CP_Sound_Free(buttonSFX);
     CP_Image_Free(levelCursor);
+    CP_Image_Free(howTo);
 }
 
 /* LEVEL SELECTION */
@@ -155,6 +196,7 @@ void Level_Selection_Init(void)
 
 void Level_Selection_Update(void)
 {
+    UpdateMenuCursor();
     //LockMouse(CP_System_GetWindowFocus());
     float centerX = CP_System_GetWindowWidth() / 2.0f;
 
@@ -221,7 +263,7 @@ void Level_Selection_Update(void)
     );
 
     /* Draw custom cursor */
-    DrawCursor(levelCursor, CP_Input_GetMouseX(), CP_Input_GetMouseY());
+    DrawCursor(levelCursor, g_cursorX, g_cursorY);
 
     /* Handle mouse clicks */
     if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
