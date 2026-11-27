@@ -1083,7 +1083,10 @@ void Game_Update(void)
     float h = (float)CP_System_GetWindowHeight();
     float cx, cy;
 
-    UpdateVirtualCursor(gameStatus == GAME_PLAYING && CP_System_GetWindowFocus(), &cx, &cy);
+    UpdateVirtualCursor(CP_System_GetWindowFocus(), &cx, &cy);
+
+    g_cursorX = cx;
+    g_cursorY = cy;
 
     if (IsEffectActive(CIRCLE_INVERTED_MOUSE) && gameStatus == GAME_PLAYING)
     {
@@ -1262,8 +1265,7 @@ void Game_Update(void)
         DrawIntro();
     }
 
-    LockMouse(gameStatus == GAME_PLAYING &&
-        CP_System_GetWindowFocus());
+    LockMouse(CP_System_GetWindowFocus());
 
     DrawCursor(
         crosshair,

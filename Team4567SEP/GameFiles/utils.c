@@ -36,8 +36,8 @@ int IsAreaClicked(float area_center_x, float area_center_y, float area_width, fl
 int DrawButton(float x, float y, float width, float height,
     const char* label, CP_Color color)
 {
-    float mouseX = CP_Input_GetMouseX();
-    float mouseY = CP_Input_GetMouseY();
+    float mouseX = g_cursorX;
+    float mouseY = g_cursorY;
 
     int hovered = IsAreaClicked(
         x, y, width, height, mouseX, mouseY
@@ -206,4 +206,14 @@ void UpdateVirtualCursor(int locked, float* outX, float* outY)
 
     *outX = vcX;
     *outY = vcY;
+}
+
+float g_cursorX = 0.0f;
+float g_cursorY = 0.0f;
+
+void UpdateMenuCursor(void)
+{
+    int focused = CP_System_GetWindowFocus();
+    LockMouse(focused);
+    UpdateVirtualCursor(focused, &g_cursorX, &g_cursorY);
 }

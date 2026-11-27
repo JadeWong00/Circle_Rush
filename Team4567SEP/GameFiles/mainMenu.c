@@ -41,12 +41,13 @@ void Main_Menu_Init(void)
 
 void Main_Menu_Update(void)
 {
+	UpdateMenuCursor();
 	//LockMouse(CP_System_GetWindowFocus());
 	float w = (float)CP_System_GetWindowWidth();
 	float h = (float)CP_System_GetWindowHeight();
 
-	float mouse_x = CP_Input_GetMouseX();
-	float mouse_y = CP_Input_GetMouseY();
+	float mouse_x = g_cursorX;
+	float mouse_y = g_cursorY;
 
 	float center_x = w / 2.0f;
 	float play_x = center_x;

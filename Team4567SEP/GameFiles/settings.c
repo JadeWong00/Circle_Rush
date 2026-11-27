@@ -40,8 +40,8 @@ void Settings_Init(void)
 
 void Settings_DrawSlider(float centerX, float sliderY)
 {
-	float mx = CP_Input_GetMouseX();
-	float my = CP_Input_GetMouseY();
+	float mx = g_cursorX;
+	float my = g_cursorY;
 	float sliderLeft = centerX - SLIDER_WIDTH / 2.0f;
 	char text[64];
 
@@ -99,12 +99,14 @@ void Settings_DrawSlider(float centerX, float sliderY)
 
 void Settings_Update(void)
 {
+	UpdateMenuCursor();
+
 	float w = (float)CP_System_GetWindowWidth();
 	float h = (float)CP_System_GetWindowHeight();
 	float centerX = w / 2.0f;
 
-	float mx = CP_Input_GetMouseX();
-	float my = CP_Input_GetMouseY();
+	float mx = g_cursorX;
+	float my = g_cursorY;
 
 	float sliderY = 450.0f;
 	float resetY = 620.0f;

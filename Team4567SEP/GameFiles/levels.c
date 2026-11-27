@@ -55,6 +55,9 @@ void Mode_Selection_Init(void)
 
 void Mode_Selection_Update(void)
 {
+    UpdateMenuCursor();
+
+
     float centerX = CP_System_GetWindowWidth() / 2.0f;
 
     int aimHover;
@@ -135,7 +138,7 @@ void Mode_Selection_Update(void)
     };
 
     /* Draw custom cursor */
-    DrawCursor(levelCursor, CP_Input_GetMouseX(), CP_Input_GetMouseY());
+    DrawCursor(levelCursor, g_cursorX, g_cursorY);
 
     /* Handle mouse clicks */
     if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
@@ -192,6 +195,7 @@ void Level_Selection_Init(void)
 
 void Level_Selection_Update(void)
 {
+    UpdateMenuCursor();
     //LockMouse(CP_System_GetWindowFocus());
     float centerX = CP_System_GetWindowWidth() / 2.0f;
 
@@ -249,7 +253,7 @@ void Level_Selection_Update(void)
     );
 
     /* Draw custom cursor */
-    DrawCursor(levelCursor, CP_Input_GetMouseX(), CP_Input_GetMouseY());
+    DrawCursor(levelCursor, g_cursorX, g_cursorY);
 
     /* Handle mouse clicks */
     if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))

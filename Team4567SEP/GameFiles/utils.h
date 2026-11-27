@@ -27,6 +27,9 @@ int DrawButton(float x, float y, float width, float height,
 
 void LockMouse(int enabled);
 
+extern float g_cursorX;
+extern float g_cursorY;
+void UpdateMenuCursor(void);   // call once at the top of every menu Update
 extern float g_mouseSensitivity;
 void ResetVirtualCursor(void);
 void UpdateVirtualCursor(int locked, float* outX, float* outY);
