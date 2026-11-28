@@ -11,6 +11,7 @@
 
 #include "cprocessing.h"
 #include "mainmenu.h"
+#include "utils.h"
 
 #define LOGO_DURATION 3.0f
 #define FADE_IN_DURATION 1.0f
@@ -115,6 +116,8 @@ static void Logo_Exit(void)
 {
     CP_Image_Free(logo);
     CP_Font_Free(logoFont);
+    menuMusic = CP_Sound_LoadMusic("Assets/menuMusic.wav");
+    CP_Sound_PlayAdvanced(menuMusic, 0.2f, 1.0f, TRUE, CP_SOUND_GROUP_MUSIC);
 }
 
 /* Main entry point */

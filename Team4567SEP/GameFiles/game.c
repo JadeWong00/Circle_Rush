@@ -21,7 +21,8 @@
 Player player;
 CP_Font gameFont;
 CP_Image crosshair, darkCursor, heartIcon;
-CP_Sound buttonSFX;
+CP_Sound buttonSFX, finishSFX;
+CP_Sound levelMusic = NULL;
 float spawnTimer;
 #define MAX_CIRCLES 10
 #define CIRCLE_CATEGORY_COUNT 4
@@ -47,6 +48,7 @@ static float pointDrainTimer = 0.0f;
 #define UNLIMITED_MAX_TIME 120.0f
 
 static int unlimitedStage = 1;
+int playFinish = 0;
 
 /* Level difficulty settings */
 static float circleScale = 1.5f;
@@ -348,6 +350,57 @@ static int CreateRandomCircle(void)
     return -1;
 }
 
+//static void SetupLevelDifficulty(void)
+//{
+//    int level = selectedLevel;
+//
+//    /* Keep level between 1 and 5 */
+//    if (level < 1) level = 1; else if (level > 5) level = 5;
+//
+//    /* Default settings */
+//    circleScale = 1.5f;
+//    circleMinSpeed = 100.0f;
+//    circleMaxSpeed = 200.0f;
+//    spawnInterval = 1.0f;
+//    levelTimeLimit = 60.0f;
+//    targetScore = 200 + (level - 1) * 100;
+//
+//    if (selectedMode == MODE_AIM)
+//    {
+//        /* Targets become smaller */
+//        circleScale = 1.8f - (level - 1) * 0.25f;
+//
+//        /* Gradually increase movement */
+//        circleMinSpeed = 30.0f + (level - 1) * 20.0f;
+//        circleMaxSpeed = 70.0f + (level - 1) * 20.0f;
+//
+//        spawnInterval = 1.2f;
+//    }
+//    else if (selectedMode == MODE_RUSH)
+//    {
+//        /* Keep circle size unchanged */
+//        circleScale = 1.5f;
+//
+//        /* Increase target speed */
+//        circleMinSpeed = 80.0f + (level - 1) * 40.0f;
+//        circleMaxSpeed = 130.0f + (level - 1) * 40.0f;
+//
+//        /* Spawn more frequently */
+//        spawnInterval = 1.5f - (level - 1) * 0.2f;
+//    }
+//    else if (selectedMode == MODE_TRICK)
+//    {
+//        circleScale = 1.5f;
+//
+//        circleMinSpeed = 80.0f;
+//        circleMaxSpeed = 150.0f;
+//
+//        spawnInterval = 1.0f;
+//
+//        /* Special effects will be added later */
+//    }
+//}
+
 static void SetupLevelDifficulty(void)
 {
     int level = selectedLevel;
@@ -423,7 +476,6 @@ static void SetupLevelDifficulty(void)
         spawnInterval = 0.25f;
     }
 }
-
 
 static void UpdateCircles(float dt)
 {
@@ -603,6 +655,10 @@ static void DrawHUD(void)
     snprintf(text, sizeof(text), "Points: %d", player.points);
     CP_Font_DrawText(text, spacing * 1.5f, y);
 
+    // Hearts
+    //snprintf(text, sizeof(text), "Hearts: %d", player.hearts);
+    //CP_Font_DrawText(text, spacing * 2.5f, y);
+    /* Only display hearts in normal Levels 1 E */
     if (selectedLevel != LEVEL_UNLIMITED)
     {
         for (int i = 0; i < player.hearts; i++)
@@ -864,6 +920,7 @@ static void DrawResultScreen(void)
 
         if (retryHover)
         {
+            playFinish = 0;
             CP_Sound_Play(buttonSFX);
             CP_Engine_SetNextGameStateForced(
                 Game_Init,
@@ -998,10 +1055,12 @@ static void DrawIntro(void)
 
 void Game_Init(void)
 {
+    CP_Sound_Free(menuMusic);
+    menuMusic = NULL;
+
     gameStatus = GAME_PLAYING;
     introTimer = INTRO_DURATION;
     pauseInSettings = 0;
-
 
     ResetVirtualCursor();
 
@@ -1064,6 +1123,8 @@ void Game_Init(void)
     darkCursor = CP_Image_Load("Assets/darkCursor.png");
     heartIcon = CP_Image_Load("Assets/heartIcon.png");
     buttonSFX = CP_Sound_Load("Assets/buttonSFX.mp3");
+    finishSFX = CP_Sound_Load("Assets/levelFinishSFX.mp3");
+    levelMusic = CP_Sound_LoadMusic("Assets/levelMusic.wav");
 
     /* Configure selected mode and level */
     SetupLevelDifficulty();
@@ -1094,6 +1155,8 @@ void Game_Init(void)
     {
         effectTimer[i] = 0.0f;
     }
+
+    CP_Sound_PlayAdvanced(levelMusic, 0.5f, 1.0f, TRUE, CP_SOUND_GROUP_MUSIC);
 }
 
 
@@ -1266,7 +1329,7 @@ void Game_Update(void)
             if (clickedIndex != -1)
             {
                 ApplyCircleEffect(&circles[clickedIndex]);
-                CP_Sound_Play(circleSounds[circles[clickedIndex].category]);
+                CP_Sound_PlayAdvanced(circleSounds[circles[clickedIndex].category], 1.0f, 1.0f, FALSE, CP_SOUND_GROUP_SFX);
 
                 circleFrame++;
                 frameTimer = 0.0f;
@@ -1302,7 +1365,7 @@ void Game_Update(void)
         }
         else
         {
-            /* Normal Levels 1–5 */
+            /* Normal Levels 1 E */
             int status = CheckStatus(targetScore, &player);
 
             if (status == 1)
@@ -1360,7 +1423,10 @@ void Game_Update(void)
 
     // screen for win or lose
     if (gameStatus == GAME_WIN || gameStatus == GAME_LOSE)
-    {   
+    {
+        if (playFinish == 0) CP_Sound_Play(finishSFX);
+        playFinish = 1;
+        CP_Sound_StopGroup(CP_SOUND_GROUP_MUSIC);
         DrawResultScreen();
     }
 
@@ -1410,6 +1476,8 @@ void Game_Exit(void)
     CP_Image_Free(darkCursor);
     CP_Image_Free(heartIcon);
     CP_Sound_Free(buttonSFX);
+    CP_Sound_Free(finishSFX);
+    CP_Sound_Free(levelMusic);
 
     for (int i = 0; i < 2; i++)
     {
