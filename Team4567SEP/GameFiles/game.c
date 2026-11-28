@@ -350,57 +350,6 @@ static int CreateRandomCircle(void)
     return -1;
 }
 
-//static void SetupLevelDifficulty(void)
-//{
-//    int level = selectedLevel;
-//
-//    /* Keep level between 1 and 5 */
-//    if (level < 1) level = 1; else if (level > 5) level = 5;
-//
-//    /* Default settings */
-//    circleScale = 1.5f;
-//    circleMinSpeed = 100.0f;
-//    circleMaxSpeed = 200.0f;
-//    spawnInterval = 1.0f;
-//    levelTimeLimit = 60.0f;
-//    targetScore = 200 + (level - 1) * 100;
-//
-//    if (selectedMode == MODE_AIM)
-//    {
-//        /* Targets become smaller */
-//        circleScale = 1.8f - (level - 1) * 0.25f;
-//
-//        /* Gradually increase movement */
-//        circleMinSpeed = 30.0f + (level - 1) * 20.0f;
-//        circleMaxSpeed = 70.0f + (level - 1) * 20.0f;
-//
-//        spawnInterval = 1.2f;
-//    }
-//    else if (selectedMode == MODE_RUSH)
-//    {
-//        /* Keep circle size unchanged */
-//        circleScale = 1.5f;
-//
-//        /* Increase target speed */
-//        circleMinSpeed = 80.0f + (level - 1) * 40.0f;
-//        circleMaxSpeed = 130.0f + (level - 1) * 40.0f;
-//
-//        /* Spawn more frequently */
-//        spawnInterval = 1.5f - (level - 1) * 0.2f;
-//    }
-//    else if (selectedMode == MODE_TRICK)
-//    {
-//        circleScale = 1.5f;
-//
-//        circleMinSpeed = 80.0f;
-//        circleMaxSpeed = 150.0f;
-//
-//        spawnInterval = 1.0f;
-//
-//        /* Special effects will be added later */
-//    }
-//}
-
 static void SetupLevelDifficulty(void)
 {
     int level = selectedLevel;
@@ -655,10 +604,6 @@ static void DrawHUD(void)
     snprintf(text, sizeof(text), "Points: %d", player.points);
     CP_Font_DrawText(text, spacing * 1.5f, y);
 
-    // Hearts
-    //snprintf(text, sizeof(text), "Hearts: %d", player.hearts);
-    //CP_Font_DrawText(text, spacing * 2.5f, y);
-    /* Only display hearts in normal Levels 1 E */
     if (selectedLevel != LEVEL_UNLIMITED)
     {
         for (int i = 0; i < player.hearts; i++)
