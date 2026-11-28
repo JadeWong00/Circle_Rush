@@ -113,6 +113,7 @@ void Main_Menu_Update(void)
 		}
 		else if (exit_hover)
 		{
+			CP_Sound_Free(menuMusic);
 			CP_Engine_Terminate();
 		}
 	}
