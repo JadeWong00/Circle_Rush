@@ -29,9 +29,19 @@ float spawnTimer;
 #define HUD_HEIGHT 90.0f
 #define SHRINK_START_RATIO 0.3f 
 #define MIN_SHRINK_SCALE   0.5f
+#define LAST_NORMAL_LEVEL 5
+
+#define SPAWN_CHANCE_NORMAL        100  // Normal circle
+#define SPAWN_CHANCE_EXTRA_NORMAL   30  // another chance for yellow to spawn (so not only 1 yellow)
+#define SPAWN_CHANCE_PENALTY        20 //penalty
+#define SPAWN_CHANCE_BONUS          15  // AIM and RUSH only
+#define SPAWN_CHANCE_DEBUFF         15  // TRICK only
+
 
 #define POINT_DRAIN_INTERVAL 1.0f  
 #define POINT_DRAIN_AMOUNT   1
+#define MISS_PENALTY 10
+
 
 #define INTRO_DURATION 5.0f
 static float introTimer = 0.0f;
@@ -258,96 +268,118 @@ static CircleType RandomCircleType(const CircleType types[], size_t count)
     return types[(size_t)rand() % count];
 }
 
-static int CreateRandomCircle(void)
+static int FindFreeCircleSlot(void)
 {
     for (int i = 0; i < MAX_CIRCLES; i++)
     {
         if (circles[i].isActive == 0)
         {
-            //spawning logic
-            CircleCategory category;
-            int randomNum = rand() % 100;
-            circles[i].pointValue =0;
-            
-            if (selectedMode == MODE_TRICK) {
-                if (randomNum < 65) category = CATEGORY_NORMAL;
-                else if (randomNum < 70) category = CATEGORY_PENALTY;
-                else if (randomNum < 85) category = CATEGORY_BONUS;
-                else category = CATEGORY_DEBUFF;
-            }
-            else {
-                if (randomNum < 65) category = CATEGORY_NORMAL;
-                else if (randomNum < 85) category = CATEGORY_PENALTY;
-                else if (randomNum < 100) category = CATEGORY_BONUS;
-            }
-
-            CircleType type = CIRCLE_NORMAL;
-
-            switch (category)
-            {
-            case CATEGORY_NORMAL:
-                type = CIRCLE_NORMAL;
-                //circles[i].pointValue = rand() % 80 + 1;
-                circles[i].pointValue = 10;
-                break;
-
-            case CATEGORY_PENALTY:
-                type = RandomCircleType(
-                    penaltyTypes,
-                    sizeof(penaltyTypes) / sizeof(penaltyTypes[0])
-                );
-                circles[i].pointValue = 10;
-                break;
-
-            case CATEGORY_BONUS:
-                type = RandomCircleType(
-                    bonusTypes,
-                    sizeof(bonusTypes) / sizeof(bonusTypes[0])
-                );
-                break;
-
-            case CATEGORY_DEBUFF:
-                type = RandomCircleType(
-                    debuffTypes,
-                    sizeof(debuffTypes) / sizeof(debuffTypes[0])
-                );
-                break;
-            }
-
-            float radius = (CP_Image_GetHeight(circleImages[0][1]) / 10.0f) * circleScale;
-            float windowWidth = (float)CP_System_GetWindowWidth();
-            float windowHeight = (float)CP_System_GetWindowHeight();
-            circles[i].radius = radius;
-            circleBaseRadius[i] = radius;
-            circles[i].type = type;
-            circles[i].category = category;
-
-            circles[i].positionX =
-                CP_Random_RangeFloat(
-                    radius, //left side 
-                    windowWidth - radius //right side 
-                );
-
-            circles[i].positionY =
-                CP_Random_RangeFloat(
-                    HUD_HEIGHT + radius, //hud size there for consideration
-                    windowHeight - radius
-                );
-
-            // random direction + random speed
-            float angle = CP_Random_RangeFloat(0.0f, 2.0f * 3.14159265f);
-            float speed = CP_Random_RangeFloat(circleMinSpeed, circleMaxSpeed);
-            circleVelX[i] = cosf(angle) * speed;
-            circleVelY[i] = sinf(angle) * speed;
-            circles[i].timeRemaining = (float)(rand() % 5 + 2);
-            circleMaxLife[i] = circles[i].timeRemaining;
-            circles[i].isActive = 1;
-
             return i;
         }
     }
 
     return -1;
+}
+
+
+static int SpawnCircle(CircleCategory category)
+{
+    int i = FindFreeCircleSlot();
+
+    if (i == -1)
+    {
+        return -1;
+    }
+
+    CircleType type = CIRCLE_NORMAL;
+    circles[i].pointValue = 0;
+
+    switch (category)
+    {
+    case CATEGORY_NORMAL:
+        type = CIRCLE_NORMAL;
+        circles[i].pointValue = 10;
+        break;
+
+    case CATEGORY_PENALTY:
+        type = RandomCircleType(
+            penaltyTypes,
+            sizeof(penaltyTypes) / sizeof(penaltyTypes[0])
+        );
+        circles[i].pointValue = 10;
+        break;
+
+    case CATEGORY_BONUS:
+        type = RandomCircleType(
+            bonusTypes,
+            sizeof(bonusTypes) / sizeof(bonusTypes[0])
+        );
+        break;
+
+    case CATEGORY_DEBUFF:
+        type = RandomCircleType(
+            debuffTypes,
+            sizeof(debuffTypes) / sizeof(debuffTypes[0])
+        );
+        break;
+    }
+
+    float radius = (CP_Image_GetHeight(circleImages[0][1]) / 10.0f) * circleScale;
+    float windowWidth = (float)CP_System_GetWindowWidth();
+    float windowHeight = (float)CP_System_GetWindowHeight();
+    circles[i].radius = radius;
+    circleBaseRadius[i] = radius;
+    circles[i].type = type;
+    circles[i].category = category;
+
+    circles[i].positionX =
+        CP_Random_RangeFloat(
+            radius,
+            windowWidth - radius 
+        );
+
+    circles[i].positionY =
+        CP_Random_RangeFloat(
+            HUD_HEIGHT + radius, 
+            windowHeight - radius
+        );
+
+    // random direction + random speed
+    float angle = CP_Random_RangeFloat(0.0f, 2.0f * 3.14159265f);
+    float speed = CP_Random_RangeFloat(circleMinSpeed, circleMaxSpeed);
+    circleVelX[i] = cosf(angle) * speed;
+    circleVelY[i] = sinf(angle) * speed;
+    circles[i].timeRemaining = (float)(rand() % 5 + 2);
+    circleMaxLife[i] = circles[i].timeRemaining;
+    circles[i].isActive = 1;
+
+    return i;
+}
+
+
+static void TrySpawnCircle(CircleCategory category, int chancePercent)
+{
+    if (rand() % 100 < chancePercent)
+    {
+        SpawnCircle(category);
+    }
+}
+
+
+static void SpawnCircleWave(void)
+{
+    TrySpawnCircle(CATEGORY_NORMAL, SPAWN_CHANCE_NORMAL);
+    TrySpawnCircle(CATEGORY_NORMAL, SPAWN_CHANCE_EXTRA_NORMAL);
+    TrySpawnCircle(CATEGORY_PENALTY, SPAWN_CHANCE_PENALTY);
+
+    if (selectedMode == MODE_TRICK)
+    {
+        TrySpawnCircle(CATEGORY_DEBUFF, SPAWN_CHANCE_DEBUFF);
+    }
+    else
+    {
+        TrySpawnCircle(CATEGORY_BONUS, SPAWN_CHANCE_BONUS);
+    }
 }
 
 static void SetupLevelDifficulty(void)
@@ -786,7 +818,8 @@ static void DrawResultScreen(void)
     float buttonWidth = 310.0f;
     float buttonHeight = 90.0f;
 
-    int canNext = (gameStatus == GAME_WIN && selectedLevel < 5);
+    int canNext = (gameStatus == GAME_WIN);
+    selectedLevel = (selectedLevel == LAST_NORMAL_LEVEL) ? LEVEL_UNLIMITED : selectedLevel + 1;
 
     float backX = canNext ? centerX - 335.0f : centerX - 167.5f;
     float retryX = canNext ? centerX : centerX + 167.5f;
@@ -1000,9 +1033,11 @@ static void DrawIntro(void)
 
 void Game_Init(void)
 {
-    CP_Sound_Free(menuMusic);
+    if (menuMusic) {
+        CP_Sound_Free(menuMusic);
+    }
     menuMusic = NULL;
-
+    playFinish = 0;
     gameStatus = GAME_PLAYING;
     introTimer = INTRO_DURATION;
     pauseInSettings = 0;
@@ -1249,7 +1284,7 @@ void Game_Update(void)
 
         if (spawnTimer <= 0.0f)
         {
-            CreateRandomCircle();
+            SpawnCircleWave();
             spawnTimer = spawnInterval;
         }
 
@@ -1293,6 +1328,19 @@ void Game_Update(void)
                     500.0f,
                     255
                 );
+            }
+            else {
+                if ((player.points - MISS_PENALTY) < 0) {
+
+                    player.points = 0;
+                }
+                else {
+                    player.points -= MISS_PENALTY;
+                }
+                CP_Sound_PlayAdvanced(circleSounds[CATEGORY_PENALTY], 1.0f, 1.0f, FALSE, CP_SOUND_GROUP_SFX);
+                comboCount = 0;
+                comboTimer = 0.0f;
+                
             }
         }
 

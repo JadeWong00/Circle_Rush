@@ -23,6 +23,7 @@
 #define BACK_WIDTH 220.0f
 #define BACK_HEIGHT 80.0f
 
+
 /* Store selected mode and level */
 GameMode selectedMode = MODE_AIM;
 int selectedLevel = 1;
