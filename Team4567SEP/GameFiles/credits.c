@@ -58,8 +58,9 @@ void Credits_Init(void)
 /* Update Credits screen */
 void Credits_Update(void)
 {
-    float centerX = CP_System_GetWindowWidth() / 2.0f;
+    UpdateMenuCursor();
 
+    float centerX = CP_System_GetWindowWidth() / 2.0f;
     float windowHeight = (float)CP_System_GetWindowHeight();
 
     int backHover;
@@ -129,24 +130,19 @@ void Credits_Update(void)
     CP_Settings_RectMode(CP_POSITION_CENTER);
 
     backHover = DrawButton(
-        150.0f,
-        805.0f,
-        BACK_WIDTH,
-        BACK_HEIGHT,
+        150.0f, 805.0f,
+        BACK_WIDTH, BACK_HEIGHT,
         "BACK",
         COL_RED
     );
 
     /* Custom cursor */
-    DrawCursor(creditsCursor, CP_Input_GetMouseX(), CP_Input_GetMouseY());
+    DrawCursor(creditsCursor, g_cursorX, g_cursorY);
 
     /* Back to Main Menu */
-    if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
+    if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT) && backHover)
     {
-        if (backHover)
-        {
-            CP_Engine_SetNextGameState(Main_Menu_Init, Main_Menu_Update, Main_Menu_Exit);
-        }
+        CP_Engine_SetNextGameState(Main_Menu_Init, Main_Menu_Update, Main_Menu_Exit);
     }
 }
 
