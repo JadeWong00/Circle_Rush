@@ -174,6 +174,7 @@ void Mode_Selection_Exit(void)
 {
     CP_Font_Free(levelFont);
     CP_Sound_Free(buttonSFX);
+    
     CP_Image_Free(levelCursor);
     CP_Image_Free(howTo);
 }

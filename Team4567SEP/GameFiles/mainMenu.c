@@ -34,13 +34,20 @@ void Main_Menu_Init(void)
 	myFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
 	cursorDefault = CP_Image_Load("Assets/curDefault.bmp");
 	buttonSFX = CP_Sound_Load("Assets/buttonSFX.mp3");
+
 	CP_Settings_ImageMode(CP_POSITION_CORNER);
 	CP_System_ShowCursor(0);
-	
+
+	if (menuMusic == NULL)
+	{
+		menuMusic = CP_Sound_LoadMusic("Assets/menuMusic.wav");
+		CP_Sound_PlayAdvanced(menuMusic, 0.2f, 1.0f, TRUE, CP_SOUND_GROUP_MUSIC);
+	};
 }
 
 void Main_Menu_Update(void)
 {
+
 	UpdateMenuCursor();
 	//LockMouse(CP_System_GetWindowFocus());
 	float w = (float)CP_System_GetWindowWidth();
@@ -109,6 +116,7 @@ void Main_Menu_Update(void)
 			CP_Engine_Terminate();
 		}
 	}
+
 }
 
 void Main_Menu_Exit(void)
@@ -116,5 +124,6 @@ void Main_Menu_Exit(void)
 	LockMouse(0);
 	CP_Font_Free(myFont);
 	CP_Sound_Free(buttonSFX);
+	
 	CP_Image_Free(cursorDefault);
 }

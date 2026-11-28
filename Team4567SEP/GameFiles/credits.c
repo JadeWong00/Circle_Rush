@@ -14,7 +14,7 @@
 #include "utils.h"
 
 /* Credits settings */
-#define CREDITS_SCROLL_SPEED 160.0f
+#define CREDITS_SCROLL_SPEED 90.0f
 
 #define BACK_WIDTH 220.0f
 #define BACK_HEIGHT 80.0f
@@ -53,6 +53,9 @@ void Credits_Init(void)
 
     /* Start credits at the bottom */
     creditsY = (float)CP_System_GetWindowHeight() + 50.0f;
+
+    menuMusic = CP_Sound_LoadMusic("Assets/menuMusic.wav");
+    CP_Sound_PlayAdvanced(menuMusic, 0.2f, 0.8f, TRUE, CP_SOUND_GROUP_MUSIC);
 }
 
 /* Update Credits screen */
@@ -75,51 +78,51 @@ void Credits_Update(void)
     creditsY -=
         CREDITS_SCROLL_SPEED * CP_System_GetDt();
 
-    DrawCreditText("CREDITS", centerX, creditsY, 110.0f,COL_GREEN);
+    DrawCreditText("CREDITS", centerX, creditsY, 180.0f, COL_GREEN);
 
     DrawCreditText("All content © 2026 DigiPen Institute of Technology Singapore, All Rights Reserved.",
-        centerX,creditsY + 140.0f, 34.0f, COL_WHITE);
+        centerX,creditsY + 140.0f, 40.0f, COL_WHITE);
 
-    DrawCreditText("Team 4567", centerX, creditsY + 230.0f, 48.0f, COL_WHITE);
+    DrawCreditText("Team 4567", centerX, creditsY + 230.0f, 60.0f, COL_WHITE);
 
-    DrawCreditText("TEAM MEMBERS", centerX, creditsY + 330.0f, 65.0f, COL_GREEN);
+    DrawCreditText("TEAM MEMBERS", centerX, creditsY + 330.0f, 100.0f, COL_GREEN);
 
-    DrawCreditText("VANNESSA EDWIN", centerX, creditsY + 410.0f, 48.0f, COL_WHITE);
+    DrawCreditText("VANNESSA EDWIN", centerX, creditsY + 410.0f, 60.0f, COL_WHITE);
 
-    DrawCreditText("AUNG MYO THANT", centerX,creditsY + 475.0f, 48.0f, COL_WHITE);
+    DrawCreditText("AUNG MYO THANT", centerX,creditsY + 475.0f, 60.0f, COL_WHITE);
 
-    DrawCreditText("WONG QUN XIU", centerX, creditsY + 540.0f, 48.0f, COL_WHITE);
+    DrawCreditText("WONG QUN XIU", centerX, creditsY + 540.0f, 60.0f, COL_WHITE);
 
-    DrawCreditText("GISELLE PHOON SI YAN", centerX, creditsY + 605.0f, 48.0f, COL_WHITE);
+    DrawCreditText("GISELLE PHOON SI YAN", centerX, creditsY + 605.0f, 60.0f, COL_WHITE);
 
-    DrawCreditText("INSTRUCTORS",centerX, creditsY + 760.0f, 65.0f, COL_GREEN);
+    DrawCreditText("INSTRUCTORS",centerX, creditsY + 760.0f, 100.0f, COL_GREEN);
 
-    DrawCreditText("Gerald Wong Han Feng", centerX, creditsY + 845.0f, 45.0f, COL_WHITE);
+    DrawCreditText("Gerald Wong Han Feng", centerX, creditsY + 845.0f, 55.0f, COL_WHITE);
 
-    DrawCreditText("Dr. Soroor Malekmohammadai Faradounbeh", centerX, creditsY + 910.0f, 40.0f, COL_WHITE);
+    DrawCreditText("Dr. Soroor Malekmohammadai Faradounbeh", centerX, creditsY + 910.0f, 50.0f, COL_WHITE);
 
-    DrawCreditText("Tommy Tan Chee Wei", centerX, creditsY + 975.0f, 45.0f, COL_WHITE);
+    DrawCreditText("Tommy Tan Chee Wei", centerX, creditsY + 975.0f, 55.0f, COL_WHITE);
 
-    DrawCreditText("PRESIDENT", centerX, creditsY + 1130.0f, 65.0f, COL_GREEN);
+    DrawCreditText("PRESIDENT", centerX, creditsY + 1130.0f, 100.0f, COL_GREEN);
 
-    DrawCreditText("Claude COMAIR",centerX, creditsY + 1210.0f, 50.0f, COL_WHITE);
+    DrawCreditText("Claude COMAIR",centerX, creditsY + 1210.0f, 60.0f, COL_WHITE);
 
 
-    DrawCreditText("EXECUTIVES", centerX,creditsY + 1360.0f, 65.0f, COL_GREEN);
+    DrawCreditText("EXECUTIVES", centerX,creditsY + 1360.0f, 100.0f, COL_GREEN);
 
-    DrawCreditText("CHU Jason Yeu Tat", centerX, creditsY + 1440.0f, 45.0f, COL_WHITE);
+    DrawCreditText("CHU Jason Yeu Tat", centerX, creditsY + 1440.0f,60.0f, COL_WHITE);
 
-    DrawCreditText("Michael GATS", centerX, creditsY + 1500.0f, 45.0f, COL_WHITE);
+    DrawCreditText("Michael GATS", centerX, creditsY + 1500.0f,60.0f, COL_WHITE);
 
-    DrawCreditText("TAN Chek Ming", centerX, creditsY + 1560.0f, 45.0f, COL_WHITE);
+    DrawCreditText("TAN Chek Ming", centerX, creditsY + 1560.0f,60.0f, COL_WHITE);
 
-    DrawCreditText("Prasanna Kumar GHALI", centerX, creditsY + 1620.0f, 45.0f, COL_WHITE);
+    DrawCreditText("Prasanna Kumar GHALI", centerX, creditsY + 1620.0f,60.0f, COL_WHITE);
 
-    DrawCreditText("Mandy WONG", centerX, creditsY + 1680.0f, 45.0f, COL_WHITE);
+    DrawCreditText("Mandy WONG", centerX, creditsY + 1680.0f,60.0f, COL_WHITE);
 
-    DrawCreditText("Johnny DEEK", centerX, creditsY + 1740.0f, 45.0f, COL_WHITE);
+    DrawCreditText("Johnny DEEK", centerX, creditsY + 1740.0f,60.0f, COL_WHITE);
 
-    DrawCreditText("THANK YOU FOR PLAYING", centerX, creditsY + 1900.0f, 70.0f, COL_GREEN);
+    DrawCreditText("THANK YOU FOR PLAYING", centerX, creditsY + 1900.0f, 150.0f, COL_GREEN);
 
     /* Restart after all text leaves screen */
     if (creditsY + CREDITS_END_OFFSET < 0.0f)
@@ -151,4 +154,6 @@ void Credits_Exit(void)
 {
     CP_Font_Free(creditsFont);
     CP_Image_Free(creditsCursor);
+    CP_Sound_Free(menuMusic);
+    menuMusic = NULL;
 }
