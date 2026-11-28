@@ -21,6 +21,7 @@
 
 /* Last text position */
 #define CREDITS_END_OFFSET 1950.0f
+static CP_Image digiPenLogo;
 
 static CP_Font creditsFont;
 static CP_Image creditsCursor;
@@ -44,6 +45,7 @@ static void DrawCreditText(
 /* Initialize Credits screen */
 void Credits_Init(void)
 {
+    digiPenLogo = CP_Image_Load("Assets/DigiPen_Singapore_WEB_WHITE.png");
     creditsFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
 
     creditsCursor = CP_Image_Load("Assets/curDefault.bmp");
@@ -78,7 +80,16 @@ void Credits_Update(void)
     creditsY -=
         CREDITS_SCROLL_SPEED * CP_System_GetDt();
 
-    DrawCreditText("CREDITS", centerX, creditsY, 180.0f, COL_GREEN);
+    DrawCreditText("CREDITS", centerX, creditsY-100, 180.0f, COL_GREEN);
+
+    CP_Image_Draw(
+        digiPenLogo,
+        centerX - 220,
+        creditsY - 30.0f,
+        400.0f,
+        120.0f,
+        255
+    );
 
     DrawCreditText("All content © 2026 DigiPen Institute of Technology Singapore, All Rights Reserved.",
         centerX,creditsY + 140.0f, 40.0f, COL_WHITE);

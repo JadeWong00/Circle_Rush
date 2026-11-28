@@ -29,7 +29,6 @@ float spawnTimer;
 #define HUD_HEIGHT 90.0f
 #define SHRINK_START_RATIO 0.3f 
 #define MIN_SHRINK_SCALE   0.5f
-#define LAST_NORMAL_LEVEL 5
 
 #define SPAWN_CHANCE_NORMAL        100  // Normal circle
 #define SPAWN_CHANCE_EXTRA_NORMAL   30  // another chance for yellow to spawn (so not only 1 yellow)
@@ -110,7 +109,6 @@ static const CircleType bonusTypes[] = {
 static const CircleType debuffTypes[] = {
     CIRCLE_DARKNESS,
     CIRCLE_INVERTED_MOUSE,
-    CIRCLE_LESS_POINTS,
     CIRCLE_COLOURBLIND
 };
 
@@ -174,6 +172,10 @@ static void UpdateEffects(float dt)
 
 static void ApplyCircleEffect(CircleTarget* circle)
 {
+    if (circle->category == CATEGORY_DEBUFF)
+    {
+        StartEffect(CIRCLE_DOUBLE_POINTS);
+    }
     switch (circle->type)
     {
     case CIRCLE_NORMAL:
@@ -185,14 +187,10 @@ static void ApplyCircleEffect(CircleTarget* circle)
             multiplier *= 2.0f;
         }
 
-        if (IsEffectActive(CIRCLE_LESS_POINTS))
-        {
-            multiplier *= 0.5f;
-        }
-
         player.points += (int)(circle->pointValue * multiplier);
         break;
     }
+
     case CIRCLE_TIME_BUFF:
         player.timeRemaining += timeChanger;
         break;
@@ -224,7 +222,6 @@ static void ApplyCircleEffect(CircleTarget* circle)
         break;
 
     case CIRCLE_DOUBLE_POINTS:
-    case CIRCLE_LESS_POINTS:
     case CIRCLE_DARKNESS:
     case CIRCLE_INVERTED_MOUSE:
         StartEffect(circle->type);
@@ -711,7 +708,6 @@ static const char* GetEffectName(CircleType type)
     switch (type)
     {
     case CIRCLE_DOUBLE_POINTS:  return "2X POINTS";
-    case CIRCLE_LESS_POINTS:    return "HALF POINTS";
     case CIRCLE_DARKNESS:       return "DARKNESS";
     case CIRCLE_INVERTED_MOUSE: return "INVERTED";
     case CIRCLE_COLOURBLIND:    return "COLOR BLIND";
@@ -724,7 +720,6 @@ static const char* GetEffectName(CircleType type)
 
 static void DrawEffectsTimer(void)
 {
-    char text[32];
     const float boxW = CP_System_GetWindowWidth() / 7.0f;
     const float boxH = CP_System_GetWindowHeight() / 8.0f;
     const float gap = 10.0f;
@@ -772,7 +767,6 @@ static void DrawEffectsTimer(void)
 
 static void DrawEffectsBanner(void)
 {
-    char text[32];
     const float boxW = CP_System_GetWindowWidth() * 0.2f;
     const float boxH = CP_System_GetWindowHeight() / 8.0f;
     const float gap = 10.0f;
@@ -819,7 +813,6 @@ static void DrawResultScreen(void)
     float buttonHeight = 90.0f;
 
     int canNext = (gameStatus == GAME_WIN);
-    selectedLevel = (selectedLevel == LAST_NORMAL_LEVEL) ? LEVEL_UNLIMITED : selectedLevel + 1;
 
     float backX = canNext ? centerX - 335.0f : centerX - 167.5f;
     float retryX = canNext ? centerX : centerX + 167.5f;
@@ -1014,9 +1007,17 @@ static void DrawIntro(void)
 
     CP_Settings_Fill(COL_GREEN);
     CP_Settings_TextSize(120.0f);
-    snprintf(text, sizeof(text), "%s - LEVEL %d", modeName, selectedLevel);
-    CP_Font_DrawText(text, centerX, centerY - 200.0f);
 
+    if (selectedLevel == LEVEL_UNLIMITED)
+    {
+        snprintf(text, sizeof(text), "%s - UNLIMITED", modeName);
+    }
+    else
+    {
+        snprintf(text, sizeof(text), "%s - LEVEL %d", modeName, selectedLevel);
+    }
+
+    CP_Font_DrawText(text, centerX, centerY - 200.0f);
     CP_Settings_Fill(COL_WHITE);
     CP_Settings_TextSize(90.0f);
     snprintf(text, sizeof(text), "Reach %d points in %d seconds", targetScore, (int)levelTimeLimit);
@@ -1245,6 +1246,9 @@ void Game_Update(void)
             if (pauseInSettings) pauseInSettings = 0;
             else gameStatus = GAME_PLAYING;
         }
+    }
+    if (CP_Input_KeyTriggered(KEY_P)) {
+        player.points += 10000;
     }
 
     // count down the intro (only while not paused)
