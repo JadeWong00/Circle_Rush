@@ -28,9 +28,9 @@
     static int exitConfirmation = 0;
     static CP_Image howTo;
     static int howToActive = 0;
-    CP_Font myFont;
-    CP_Image cursorDefault;
-    CP_Sound buttonSFX;
+    static CP_Font myFont;
+    static CP_Image cursorDefault;
+    static CP_Sound buttonSFX;
 
     // -----------------------------------------------------------------------
 
