@@ -113,7 +113,13 @@ void Main_Menu_Update(void)
 		}
 		else if (exit_hover)
 		{
-			CP_Sound_Free(menuMusic);
+			if (menuMusic != NULL)
+			{
+				CP_Sound_StopGroup(CP_SOUND_GROUP_MUSIC);
+				CP_Sound_Free(menuMusic);
+				menuMusic = NULL;
+			}
+
 			CP_Engine_Terminate();
 		}
 	}

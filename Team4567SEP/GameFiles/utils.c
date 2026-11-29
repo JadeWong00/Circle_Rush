@@ -13,6 +13,8 @@
 #include "utils.h"
 #include "game.h"
 
+CP_Sound menuMusic = NULL;
+
 int IsAreaClicked(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y)
 {
 	float left = area_center_x - area_width / 2.0f;

@@ -24,11 +24,12 @@ CP_Image crosshair, darkCursor, heartIcon;
 CP_Sound buttonSFX, finishSFX;
 CP_Sound levelMusic = NULL;
 float spawnTimer;
-#define MAX_CIRCLES 10
+#define MAX_CIRCLES 15
 #define CIRCLE_CATEGORY_COUNT 4
 #define HUD_HEIGHT 90.0f
 #define SHRINK_START_RATIO 0.3f 
 #define MIN_SHRINK_SCALE   0.5f
+#define CRICLE_IMAGE_ROW 3
 
 #define SPAWN_CHANCE_NORMAL        100  // Normal circle
 #define SPAWN_CHANCE_EXTRA_NORMAL   30  // another chance for yellow to spawn (so not only 1 yellow)
@@ -89,7 +90,7 @@ static int circleColour = 0;
 static int pauseInSettings = 0;
 
 CP_Image crosshair;
-CP_Image circleImages[3][CIRCLE_CATEGORY_COUNT];
+CP_Image circleImages[CRICLE_IMAGE_ROW][CIRCLE_CATEGORY_COUNT];
 CP_Sound circleSounds[CIRCLE_CATEGORY_COUNT];
 CircleTarget circles[MAX_CIRCLES];
 
@@ -1490,9 +1491,9 @@ void Game_Exit(void)
 	CP_Sound_Free(finishSFX);
 	CP_Sound_Free(levelMusic);
 
-	for (int i = 0; i < 2; i++)
+	for (int i = 0; i < CRICLE_IMAGE_ROW; i++)
 	{
-		for (int j = 0; j < 4; j++)
+		for (int j = 0; j < CIRCLE_CATEGORY_COUNT; j++)
 		{
 			CP_Image_Free(circleImages[i][j]);
 		};

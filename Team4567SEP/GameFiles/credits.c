@@ -56,6 +56,11 @@ void Credits_Init(void)
 	/* Start credits at the bottom */
 	creditsY = (float)CP_System_GetWindowHeight() + 50.0f;
 
+	if (menuMusic != NULL)
+	{
+		CP_Sound_StopGroup(CP_SOUND_GROUP_MUSIC);
+		CP_Sound_Free(menuMusic);
+	}
 	menuMusic = CP_Sound_LoadMusic("Assets/menuMusic.wav");
 	CP_Sound_PlayAdvanced(menuMusic, 0.2f, 0.8f, TRUE, CP_SOUND_GROUP_MUSIC);
 }
@@ -163,6 +168,7 @@ void Credits_Update(void)
 /* Free Credits screen resources */
 void Credits_Exit(void)
 {
+	CP_Image_Free(digiPenLogo);
 	CP_Font_Free(creditsFont);
 	CP_Image_Free(creditsCursor);
 	CP_Sound_Free(menuMusic);
