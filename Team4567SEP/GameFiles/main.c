@@ -22,17 +22,22 @@
 #define FADE_OUT_DURATION 1.0f
 
 static CP_Image logo;
+static CP_Image teamLogo;
 static float logoTimer;
 static CP_Font logoFont;
+
+static int currentLogo;
 
 /* Initialize logo screen */
 static void Logo_Init(void)
 {
 	logo = CP_Image_Load("Assets/DigiPen_Singapore_WEB_WHITE.png");
+	teamLogo = CP_Image_Load("Assets/TeamLogo.png");
 
 	logoFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
 
 	logoTimer = 0.0f;
+	currentLogo = 0;
 
 	CP_System_ShowCursor(0);
 	CP_Settings_ImageMode(CP_POSITION_CENTER);
@@ -45,21 +50,43 @@ static void Logo_Update(void)
 	float centerX = CP_System_GetWindowWidth() / 2.0f;
 	float centerY = CP_System_GetWindowHeight() / 2.0f;
 
-	float logoWidth = (float)CP_Image_GetWidth(logo);
-	float logoHeight = (float)CP_Image_GetHeight(logo);
+	CP_Image activeLogo;
+
+	float logoWidth;
+	float logoHeight;
+	float maxWidth;
+	float maxHeight;
 
 	float scale = 1.0f;
 	float alpha = 255.0f;
 
-	/* Keep the original logo proportions */
-	if (logoWidth > 700.0f)
+	if (currentLogo == 0)
 	{
-		scale = 700.0f / logoWidth;
+		activeLogo = logo;
+
+		maxWidth = 700.0f;
+		maxHeight = 400.0f;
+	}
+	else
+	{
+		activeLogo = teamLogo;
+
+		maxWidth = 800.0f;
+		maxHeight = 600.0f;
 	}
 
-	if (logoHeight * scale > 400.0f)
+	logoWidth = (float)CP_Image_GetWidth(activeLogo);
+	logoHeight = (float)CP_Image_GetHeight(activeLogo);
+
+	/* Keep the original logo proportions */
+	if (logoWidth > maxWidth)
 	{
-		scale = 400.0f / logoHeight;
+		scale = maxWidth / logoWidth;
+	}
+
+	if (logoHeight * scale > maxHeight)
+	{
+		scale = maxHeight / logoHeight;
 	}
 
 	/* Update the timer */
@@ -81,11 +108,22 @@ static void Logo_Update(void)
 	alpha = CP_Math_ClampFloat(alpha, 0.0f, 255.0f);
 
 	/* Black background */
-	CP_Graphics_ClearBackground(CP_Color_Create(0, 0, 0, 255));
+	if (currentLogo == 0)
+	{
+		CP_Graphics_ClearBackground(
+			CP_Color_Create(0, 0, 0, 255)
+		);
+	}
+	else
+	{
+		CP_Graphics_ClearBackground(
+			CP_Color_Create(3, 8, 18, 255)
+		);
+	}
 
 	/* Draw logo with changing opacity */
 	CP_Image_Draw(
-		logo,
+		activeLogo,
 		centerX,
 		centerY,
 		logoWidth * scale,
@@ -105,13 +143,21 @@ static void Logo_Update(void)
 
 	CP_Font_DrawText(
 		"All content © 2026 DigiPen Institute of Technology Singapore. All Rights Reserved.",
-		centerX, centerY + 270.0f
+		centerX, centerY + 320.0f
 	);
 
 	/* Go to Main Menu after animation */
 	if (logoTimer >= LOGO_DURATION)
 	{
-		CP_Engine_SetNextGameState(Main_Menu_Init,Main_Menu_Update,Main_Menu_Exit);
+		if (currentLogo == 0)
+		{
+			currentLogo = 1;
+			logoTimer = 0.0f;
+		}
+		else
+		{
+			CP_Engine_SetNextGameState(Main_Menu_Init, Main_Menu_Update, Main_Menu_Exit);
+		};
 	}
 }
 
@@ -119,6 +165,7 @@ static void Logo_Update(void)
 static void Logo_Exit(void)
 {
 	CP_Image_Free(logo);
+	CP_Image_Free(teamLogo);
 	CP_Font_Free(logoFont);
 	menuMusic = CP_Sound_LoadMusic("Assets/menuMusic.wav");
 	CP_Sound_PlayAdvanced(menuMusic, 0.2f, 1.0f, TRUE, CP_SOUND_GROUP_MUSIC);
