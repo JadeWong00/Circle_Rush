@@ -382,3 +382,9 @@ Desktop.ini
 
 # Exported submission archive
 CircleRush.zip
+
+# Keep required CProcessing libraries
+!Team4567SEP/Extern/CProcessing/lib/
+!Team4567SEP/Extern/CProcessing/lib/**/
+!Team4567SEP/Extern/CProcessing/lib/**/*.lib
+!Team4567SEP/Extern/CProcessing/lib/**/*.dll
