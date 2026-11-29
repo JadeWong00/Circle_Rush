@@ -12,9 +12,6 @@
 #include "cprocessing.h"
 #include "mainmenu.h"
 #include "utils.h"
-#define _CRTDBG_MAP_ALLOC
-#include <stdlib.h>
-#include <crtdbg.h>
 
 
 #define LOGO_DURATION 3.0f
@@ -127,10 +124,6 @@ static void Logo_Exit(void)
 /* Main entry point */
 int main(void)
 {
-	_CrtSetDbgFlag(
-		_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF
-	);
-
 	CP_System_SetWindowSize(1600, 900);
 
 	CP_Engine_SetNextGameState(Logo_Init,Logo_Update,Logo_Exit);
