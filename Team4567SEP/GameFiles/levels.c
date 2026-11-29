@@ -33,8 +33,7 @@ int unlimitedUnlocked[3] = { 0, 0, 0 };
 static CP_Font levelFont;
 
 /* Custom cursor and instructions menu */
-static CP_Image levelCursor, howTo;
-static int howToActive = 0;
+static CP_Image levelCursor;
 
 static CP_Sound buttonSFX;
 
@@ -64,7 +63,6 @@ void Mode_Selection_Update(void)
 	int rushHover;
 	int trickHover;
 	int backHover;
-	int howtoHover;
 
 	CP_Graphics_ClearBackground(COL_BG);
 
@@ -73,18 +71,6 @@ void Mode_Selection_Update(void)
 	CP_Font_Set(levelFont);
 
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-	if (howToActive)
-	{
-		if (DrawHowToPlay(howTo))
-		{
-			CP_Sound_Play(buttonSFX);
-			howToActive = 0;
-		}
-
-		DrawCursor(levelCursor, g_cursorX, g_cursorY);
-		return;
-	}
-
 
 	/* Title */
 	CP_Settings_NoStroke();
@@ -125,12 +111,6 @@ void Mode_Selection_Update(void)
 		COL_RED
 	);
 
-	howtoHover = DrawButton(
-		(float)CP_System_GetWindowWidth() - 200.0f, 805.0f,
-		1.5f * BACK_WIDTH, BACK_HEIGHT,
-		"HOW TO PLAY",
-		COL_GREEN
-	);
 
 	/* Draw custom cursor */
 	DrawCursor(levelCursor, g_cursorX, g_cursorY);

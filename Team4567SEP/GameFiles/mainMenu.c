@@ -1,229 +1,225 @@
-//---------------------------------------------------------
-// file:	mainMenu.c
-// author:	Team 4567
-// email:	na
-//
-// brief:	Main menu with the game title and Play / Exit buttons.
-//
-// Copyright © 2026 DigiPen, All rights reserved.
-//---------------------------------------------------------
-#include <stdio.h>
-#include "cprocessing.h"
-#include "mainMenu.h"
-#include "game.h"
-#include "utils.h"
-#include "levels.h"
-#include "credits.h"
-#include "settings.h"
+    //---------------------------------------------------------
+    // file:	mainMenu.c
+    // author:	Team 4567
+    // email:	na
+    //
+    // brief:	Main menu with the game title and Play / Exit buttons.
+    //
+    // Copyright © 2026 DigiPen, All rights reserved.
+    //---------------------------------------------------------
+    #include <stdio.h>
+    #include "cprocessing.h"
+    #include "mainMenu.h"
+    #include "game.h"
+    #include "utils.h"
+    #include "levels.h"
+    #include "credits.h"
+    #include "settings.h"
 
-// --- BUTTON LAYOUT ---
-#define BUTTON_WIDTH 320.0f
-#define BUTTON_HEIGHT 110.0f
-#define BUTTON_GAP 60.0f
-#define HOWTO_WIDTH  330.0f
-#define HOWTO_HEIGHT 80.0f
+    // --- BUTTON LAYOUT ---
+    #define BUTTON_WIDTH 320.0f
+    #define BUTTON_HEIGHT 110.0f
+    #define BUTTON_GAP 60.0f
+    #define HOWTO_WIDTH  330.0f
+    #define HOWTO_HEIGHT 80.0f
 
-static CP_Image howTo;
-static int howToActive = 0;
 
-#define GAME_TITLE "CIRCLE RUSH" 
-static int exitConfirmation = 0;
-static CP_Image howTo;
+    #define GAME_TITLE "CIRCLE RUSH" 
+    static int exitConfirmation = 0;
+    static CP_Image howTo;
+    static int howToActive = 0;
+    CP_Font myFont;
+    CP_Image cursorDefault;
+    CP_Sound buttonSFX;
 
-CP_Font myFont;
-CP_Image cursorDefault, howTo;
-CP_Sound buttonSFX;
-int howToActive = 0;
+    // -----------------------------------------------------------------------
 
-// -----------------------------------------------------------------------
-
-void Main_Menu_Init(void)
-{
-	exitConfirmation = 0;
-	myFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
-	cursorDefault = CP_Image_Load("Assets/curDefault.bmp");
-	howTo = CP_Image_Load("Assets/instructions.png");
-	buttonSFX = CP_Sound_Load("Assets/buttonSFX.mp3");
-    howToActive = 0;
-    howTo = CP_Image_Load("Assets/instructions.png");
-
-	CP_Settings_ImageMode(CP_POSITION_CORNER);
-	CP_System_ShowCursor(0);
-
-	if (menuMusic == NULL)
-	{
-		menuMusic = CP_Sound_LoadMusic("Assets/menuMusic.wav");
-		CP_Sound_PlayAdvanced(menuMusic, 0.2f, 1.0f, TRUE, CP_SOUND_GROUP_MUSIC);
-	};
-
-	howToActive = 0;
-}
-
-void Main_Menu_Update(void)
-{
-    UpdateMenuCursor();
-
-    float w = (float)CP_System_GetWindowWidth();
-    float h = (float)CP_System_GetWindowHeight();
-
-    float mouse_x = g_cursorX;
-    float mouse_y = g_cursorY;
-
-    float center_x = w / 2.0f;
-    float play_x = center_x;
-    float play_y = 350.0f;
-    float sens_x = center_x;
-    float sens_y = 490.0f;
-    float credits_x = center_x;
-    float credits_y = 630.0f;
-    float exit_x = center_x;
-    float exit_y = 770.0f;
-
-    int play_hover;
-    int settings_hover;
-    int credits_hover;
-    int exit_hover;
-    int howtoHover;
-
-    CP_Graphics_ClearBackground(COL_BG);
-
-    CP_Settings_RectMode(CP_POSITION_CENTER);
-    CP_Font_Set(myFont);
-    CP_Settings_TextAlignment(
-        CP_TEXT_ALIGN_H_CENTER,
-        CP_TEXT_ALIGN_V_MIDDLE
-    );
-
-    //INSTRUCTIONS SCREEN
-    if (howToActive)
+    void Main_Menu_Init(void)
     {
-        if (DrawHowToPlay(howTo))
+        exitConfirmation = 0;
+        howToActive = 0;
+
+        myFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
+        cursorDefault = CP_Image_Load("Assets/curDefault.bmp");
+        howTo = CP_Image_Load("Assets/instructions.png");
+        buttonSFX = CP_Sound_Load("Assets/buttonSFX.mp3");
+
+        CP_Settings_ImageMode(CP_POSITION_CORNER);
+        CP_System_ShowCursor(0);
+
+        if (menuMusic == NULL)
         {
-            CP_Sound_Play(buttonSFX);
-            howToActive = 0;
+            menuMusic = CP_Sound_LoadMusic("Assets/menuMusic.wav");
+            CP_Sound_PlayAdvanced(
+                menuMusic, 0.2f, 1.0f, TRUE, CP_SOUND_GROUP_MUSIC
+            );
         }
-
-        DrawCursor(cursorDefault, mouse_x, mouse_y);
-        return;
     }
-
-    //GAME TITLE
-    CP_Settings_NoStroke();
-    CP_Settings_Fill(COL_GREEN);
-    CP_Settings_TextSize(h * 0.16f);
-    CP_Font_DrawText(GAME_TITLE, center_x, h * 0.24f);
-
-    //BUTTONS
-    play_hover = DrawButton(
-        play_x, play_y, BUTTON_WIDTH, BUTTON_HEIGHT,
-        "PLAY", COL_GREEN
-    );
-
-    settings_hover = DrawButton(
-        sens_x, sens_y, BUTTON_WIDTH, BUTTON_HEIGHT,
-        "SETTINGS", COL_GREEN
-    );
-
-    credits_hover = DrawButton(
-        credits_x, credits_y, BUTTON_WIDTH, BUTTON_HEIGHT,
-        "CREDITS", COL_GREEN
-    );
-
-    exit_hover = DrawButton(
-        exit_x, exit_y, BUTTON_WIDTH, BUTTON_HEIGHT,
-        "EXIT", COL_RED
-    );
-
-    // HOW TO PLAY 
-    howtoHover = DrawButton(
-        w - 200.0f, h - 95.0f,
-        HOWTO_WIDTH, HOWTO_HEIGHT,
-        "HOW TO PLAY", COL_GREEN
-    );
-
-    //CONFIRMATION WINDOW
-    if (exitConfirmation)
+    void Main_Menu_Update(void)
     {
-        ConfirmationResult result =
-            DrawConfirmation("Exit the game?");
+        UpdateMenuCursor();
 
-        DrawCursor(cursorDefault, mouse_x, mouse_y);
+        float w = (float)CP_System_GetWindowWidth();
+        float h = (float)CP_System_GetWindowHeight();
 
-        if (result == CONFIRM_YES)
+        float mouse_x = g_cursorX;
+        float mouse_y = g_cursorY;
+
+        float center_x = w / 2.0f;
+        float play_x = center_x;
+        float play_y = 350.0f;
+        float sens_x = center_x;
+        float sens_y = 490.0f;
+        float credits_x = center_x;
+        float credits_y = 630.0f;
+        float exit_x = center_x;
+        float exit_y = 770.0f;
+
+        int play_hover;
+        int settings_hover;
+        int credits_hover;
+        int exit_hover;
+        int howtoHover;
+
+        CP_Graphics_ClearBackground(COL_BG);
+
+        CP_Settings_RectMode(CP_POSITION_CENTER);
+        CP_Font_Set(myFont);
+        CP_Settings_TextAlignment(
+            CP_TEXT_ALIGN_H_CENTER,
+            CP_TEXT_ALIGN_V_MIDDLE
+        );
+
+        //INSTRUCTIONS SCREEN
+        if (howToActive)
         {
-            if (menuMusic != NULL)
+            if (DrawHowToPlay(howTo))
             {
-                CP_Sound_StopGroup(CP_SOUND_GROUP_MUSIC);
-                CP_Sound_Free(menuMusic);
-                menuMusic = NULL;
+                CP_Sound_Play(buttonSFX);
+                howToActive = 0;
             }
 
-            CP_Engine_Terminate();
-        }
-        else if (result == CONFIRM_NO)
-        {
-            CP_Sound_Play(buttonSFX);
-            exitConfirmation = 0;
+            DrawCursor(cursorDefault, mouse_x, mouse_y);
+            return;
         }
 
-        return;
+        //GAME TITLE
+        CP_Settings_NoStroke();
+        CP_Settings_Fill(COL_GREEN);
+        CP_Settings_TextSize(h * 0.16f);
+        CP_Font_DrawText(GAME_TITLE, center_x, h * 0.24f);
+
+        //BUTTONS
+        play_hover = DrawButton(
+            play_x, play_y, BUTTON_WIDTH, BUTTON_HEIGHT,
+            "PLAY", COL_GREEN
+        );
+
+        settings_hover = DrawButton(
+            sens_x, sens_y, BUTTON_WIDTH, BUTTON_HEIGHT,
+            "SETTINGS", COL_GREEN
+        );
+
+        credits_hover = DrawButton(
+            credits_x, credits_y, BUTTON_WIDTH, BUTTON_HEIGHT,
+            "CREDITS", COL_GREEN
+        );
+
+        exit_hover = DrawButton(
+            exit_x, exit_y, BUTTON_WIDTH, BUTTON_HEIGHT,
+            "EXIT", COL_RED
+        );
+
+        // HOW TO PLAY 
+        howtoHover = DrawButton(
+            w - 200.0f, h - 95.0f,
+            HOWTO_WIDTH, HOWTO_HEIGHT,
+            "HOW TO PLAY", COL_GREEN
+        );
+
+        //CONFIRMATION WINDOW
+        if (exitConfirmation)
+        {
+            ConfirmationResult result =
+                DrawConfirmation("Exit the game?");
+
+            DrawCursor(cursorDefault, mouse_x, mouse_y);
+
+            if (result == CONFIRM_YES)
+            {
+                if (menuMusic != NULL)
+                {
+                    CP_Sound_StopGroup(CP_SOUND_GROUP_MUSIC);
+                    CP_Sound_Free(menuMusic);
+                    menuMusic = NULL;
+                }
+
+                CP_Engine_Terminate();
+            }
+            else if (result == CONFIRM_NO)
+            {
+                CP_Sound_Play(buttonSFX);
+                exitConfirmation = 0;
+            }
+
+            return;
+        }
+
+        //CURSOR
+        DrawCursor(cursorDefault, mouse_x, mouse_y);
+
+        // INPU
+        if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
+        {
+            if (play_hover)
+            {
+                CP_Sound_Play(buttonSFX);
+
+                CP_Engine_SetNextGameState(
+                    Mode_Selection_Init,
+                    Mode_Selection_Update,
+                    Mode_Selection_Exit
+                );
+            }
+            else if (settings_hover)
+            {
+                CP_Sound_Play(buttonSFX);
+
+                CP_Engine_SetNextGameState(
+                    Settings_Init,
+                    Settings_Update,
+                    Settings_Exit
+                );
+            }
+            else if (credits_hover)
+            {
+                CP_Sound_Play(buttonSFX);
+
+                CP_Engine_SetNextGameState(
+                    Credits_Init,
+                    Credits_Update,
+                    Credits_Exit
+                );
+            }
+            else if (exit_hover)
+            {
+                CP_Sound_Play(buttonSFX);
+                exitConfirmation = 1;
+            }
+            else if (howtoHover)
+            {
+                CP_Sound_Play(buttonSFX);
+                howToActive = 1;
+            }
+        }
     }
 
-    //CURSOR
-    DrawCursor(cursorDefault, mouse_x, mouse_y);
-
-    // INPU
-    if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
+    void Main_Menu_Exit(void)
     {
-        if (play_hover)
-        {
-            CP_Sound_Play(buttonSFX);
+        LockMouse(0);
 
-            CP_Engine_SetNextGameState(
-                Mode_Selection_Init,
-                Mode_Selection_Update,
-                Mode_Selection_Exit
-            );
-        }
-        else if (settings_hover)
-        {
-            CP_Sound_Play(buttonSFX);
-
-            CP_Engine_SetNextGameState(
-                Settings_Init,
-                Settings_Update,
-                Settings_Exit
-            );
-        }
-        else if (credits_hover)
-        {
-            CP_Sound_Play(buttonSFX);
-
-            CP_Engine_SetNextGameState(
-                Credits_Init,
-                Credits_Update,
-                Credits_Exit
-            );
-        }
-        else if (exit_hover)
-        {
-            CP_Sound_Play(buttonSFX);
-            exitConfirmation = 1;
-        }
-        else if (howtoHover)
-        {
-            CP_Sound_Play(buttonSFX);
-            howToActive = 1;
-        }
+        CP_Font_Free(myFont);
+        CP_Sound_Free(buttonSFX);
+        CP_Image_Free(cursorDefault);
+        CP_Image_Free(howTo);
     }
-}
-
-void Main_Menu_Exit(void)
-{
-    LockMouse(0);
-
-    CP_Font_Free(myFont);
-    CP_Sound_Free(buttonSFX);
-    CP_Image_Free(cursorDefault);
-    CP_Image_Free(howTo);
-}
