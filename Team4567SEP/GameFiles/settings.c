@@ -38,7 +38,7 @@ void Settings_Init(void)
 	draggingSlider = 0;
 }
 
-void Settings_DrawSlider(float centerX, float sliderY)
+void SettingsDrawSlider(float centerX, float sliderY)
 {
 	float mx = g_cursorX;
 	float my = g_cursorY;
@@ -125,7 +125,7 @@ void Settings_Update(void)
 	CP_Font_DrawText("SETTINGS", centerX, h * 0.18f);
 
 	// slider
-	Settings_DrawSlider(centerX, sliderY);
+	SettingsDrawSlider(centerX, sliderY);
 
 	// buttons
 	int resetHover = DrawButton(centerX, resetY, 420.0f, 100.0f, "RESET", COL_YELLOW);

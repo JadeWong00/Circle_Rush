@@ -95,1397 +95,1411 @@ CircleTarget circles[MAX_CIRCLES];
 
 /* Circle types */
 static const CircleType penaltyTypes[] = {
-    CIRCLE_LOSE_POINTS,
-    CIRCLE_LOSE_HEART,
-    CIRCLE_LOSE_TIME
+	CIRCLE_LOSE_POINTS,
+	CIRCLE_LOSE_HEART,
+	CIRCLE_LOSE_TIME
 };
 
 static const CircleType bonusTypes[] = {
-    //CIRCLE_TIME_BUFF,
-    CIRCLE_DOUBLE_POINTS
-    //CIRCLE_EXTRA_HEART
+	//CIRCLE_TIME_BUFF,
+	CIRCLE_DOUBLE_POINTS
+	//CIRCLE_EXTRA_HEART
 };
 
 static const CircleType debuffTypes[] = {
-    CIRCLE_DARKNESS,
-    CIRCLE_INVERTED_MOUSE,
-    CIRCLE_COLOURBLIND
+	CIRCLE_DARKNESS,
+	CIRCLE_INVERTED_MOUSE,
+	CIRCLE_COLOURBLIND
 };
 
 static float GetComboMultiplier(void)
 {
-    float m = 1.0f + (comboCount / COMBO_STEP) * COMBO_MULT_STEP;
-    return (m > COMBO_MAX_MULT) ? COMBO_MAX_MULT : m;
+	float m = 1.0f + (comboCount / COMBO_STEP) * COMBO_MULT_STEP;
+	return (m > COMBO_MAX_MULT) ? COMBO_MAX_MULT : m;
 }
 
 static void UpdateCombo(float dt)
 {
-    if (comboCount > 0)
-    {
-        comboTimer -= dt;
-        if (comboTimer <= 0.0f)
-        {
-            comboCount = 0;
-            comboTimer = 0.0f;
-        }
-    }
+	if (comboCount > 0)
+	{
+		comboTimer -= dt;
+		if (comboTimer <= 0.0f)
+		{
+			comboCount = 0;
+			comboTimer = 0.0f;
+		}
+	}
 }
 
 //check effect duration
 static int IsEffectActive(CircleType type)
 {
-    return effectTimer[type] > 0.0f;
+	return effectTimer[type] > 0.0f;
 }
 
 //start the effect time
 static void StartEffect(CircleType type)
 {
-    duration = (float)(rand() % 3 + 3);
-    if (IsEffectActive(CIRCLE_LOSE_HEART) || IsEffectActive(CIRCLE_LOSE_TIME) || IsEffectActive(CIRCLE_LOSE_POINTS))
-    {
-        effectTimer[type] = 1.5f;
-    }
-    else {
-            effectTimer[type] += duration;
-            effectTimerMax[type] = effectTimer[type];
-        };
+	duration = (float)(rand() % 3 + 3);
+	if (IsEffectActive(CIRCLE_LOSE_HEART) || IsEffectActive(CIRCLE_LOSE_TIME) || IsEffectActive(CIRCLE_LOSE_POINTS))
+	{
+		effectTimer[type] = 1.5f;
+	}
+	else {
+		effectTimer[type] += duration;
+		effectTimerMax[type] = effectTimer[type];
+	};
 }
 
 //update time each time
 static void UpdateEffects(float dt)
 {
-    for (int i = 0; i < CIRCLE_TYPE_COUNT; i++)
-    {
-        if (effectTimer[i] > 0.0f)
-        {
-            effectTimer[i] -= dt;
+	for (int i = 0; i < CIRCLE_TYPE_COUNT; i++)
+	{
+		if (effectTimer[i] > 0.0f)
+		{
+			effectTimer[i] -= dt;
 
-            if (effectTimer[i] < 0.0f)
-            {
-                effectTimer[i] = 0.0f;
-            }
-        }
-    }
+			if (effectTimer[i] < 0.0f)
+			{
+				effectTimer[i] = 0.0f;
+			}
+		}
+	}
 }
 
 //not finished yet (buffs + debuffs req)
 
 static void ApplyCircleEffect(CircleTarget* circle)
 {
-    if (circle->category == CATEGORY_DEBUFF)
-    {
-        StartEffect(CIRCLE_DOUBLE_POINTS);
-    }
-    switch (circle->type)
-    {
-    case CIRCLE_NORMAL:
-    {
-        multiplier =  GetComboMultiplier();
+	if (circle->category == CATEGORY_DEBUFF)
+	{
+		StartEffect(CIRCLE_DOUBLE_POINTS);
+	}
+	switch (circle->type)
+	{
+	case CIRCLE_NORMAL:
+	{
+		multiplier = GetComboMultiplier();
 
-        if (IsEffectActive(CIRCLE_DOUBLE_POINTS))
-        {
-            multiplier *= 2.0f;
-        }
+		if (IsEffectActive(CIRCLE_DOUBLE_POINTS))
+		{
+			multiplier *= 2.0f;
+		}
 
-        player.points += (int)(circle->pointValue * multiplier);
-        break;
-    }
+		player.points += (int)(circle->pointValue * multiplier);
+		break;
+	}
 
-    case CIRCLE_TIME_BUFF:
-        player.timeRemaining += timeChanger;
-        break;
+	case CIRCLE_TIME_BUFF:
+		player.timeRemaining += timeChanger;
+		break;
 
-    case CIRCLE_EXTRA_HEART:
-        if (player.hearts < 5) { player.hearts++; }
-        break;
+	case CIRCLE_EXTRA_HEART:
+		if (player.hearts < 5)
+		{
+			player.hearts++;
+		}
+		break;
 
-    case CIRCLE_LOSE_POINTS:
-        StartEffect(circle->type);
-        player.points -= circle->pointValue;
+	case CIRCLE_LOSE_POINTS:
+		StartEffect(circle->type);
+		player.points -= circle->pointValue;
 
-        if (player.points < 0) { player.points = 0; }
-        break;
-    case CIRCLE_LOSE_HEART:
-        if (selectedLevel != LEVEL_UNLIMITED)
-        {
-            if (player.hearts > 0)
-            {
-                player.hearts--;
-            }
-        }
-        break;
+		if (player.points < 0) { player.points = 0; }
+		break;
+	case CIRCLE_LOSE_HEART:
+		if (selectedLevel != LEVEL_UNLIMITED)
+		{
+			if (player.hearts > 0)
+			{
+				player.hearts--;
+			}
+		}
+		break;
 
-    case CIRCLE_LOSE_TIME:
-        StartEffect(circle->type);
-        player.timeRemaining -= timeChanger;
-        if (player.timeRemaining < 0) { player.timeRemaining = 0; }
-        break;
+	case CIRCLE_LOSE_TIME:
+		StartEffect(circle->type);
+		player.timeRemaining -= timeChanger;
+		if (player.timeRemaining < 0)
+		{
+			player.timeRemaining = 0;
+		}
+		break;
 
-    case CIRCLE_DOUBLE_POINTS:
-    case CIRCLE_DARKNESS:
-    case CIRCLE_INVERTED_MOUSE:
-        StartEffect(circle->type);
-        break;
-    case CIRCLE_COLOURBLIND:
-        circleColour = rand() % 2 + 1;
-        StartEffect(circle->type);
-        break;
-    }
-    circle->isActive = 0;
+	case CIRCLE_DOUBLE_POINTS:
+	case CIRCLE_DARKNESS:
+	case CIRCLE_INVERTED_MOUSE:
+		StartEffect(circle->type);
+		break;
+	case CIRCLE_COLOURBLIND:
+		circleColour = rand() % 2 + 1;
+		StartEffect(circle->type);
+		break;
+	}
+	circle->isActive = 0;
 
-    if (circle->category == CATEGORY_PENALTY || circle->category == CATEGORY_DEBUFF)
-    {
-        comboCount = 0;
-        comboTimer = 0.0f;
-    }
-    else
-    {
-        comboCount++;
-        comboTimer = COMBO_WINDOW;
-    }
+	if (circle->category == CATEGORY_PENALTY || circle->category == CATEGORY_DEBUFF)
+	{
+		comboCount = 0;
+		comboTimer = 0.0f;
+	}
+	else
+	{
+		comboCount++;
+		comboTimer = COMBO_WINDOW;
+	}
 }
 
 static int CheckStatus(int target, const Player* player)
 {
-    // no hearts so lose
-    if (player->hearts <= 0) return -1;
+	// no hearts so lose
+	if (player->hearts <= 0)
+	{
+		return -1;
+	}
 
-    // reached points so win
-    if (player->points >= target) return 1;
 
-    // no time so lose
-    if (player->timeRemaining <= 0.0f) return -1;
-
-    //default
-    return 0;
+	// reached points so win
+	if (player->points >= target)
+	{
+		return 1;
+	}
+	// no time so lose
+	if (player->timeRemaining <= 0.0f)
+	{
+		return -1;
+	}
+	//default
+	return 0;
 }
 
 static CircleType RandomCircleType(const CircleType types[], size_t count)
 {
-    return types[(size_t)rand() % count];
+	return types[(size_t)rand() % count];
 }
 
 static int FindFreeCircleSlot(void)
 {
-    for (int i = 0; i < MAX_CIRCLES; i++)
-    {
-        if (circles[i].isActive == 0)
-        {
-            return i;
-        }
-    }
+	for (int i = 0; i < MAX_CIRCLES; i++)
+	{
+		if (circles[i].isActive == 0)
+		{
+			return i;
+		}
+	}
 
-    return -1;
+	return -1;
 }
 
 
 static int SpawnCircle(CircleCategory category)
 {
-    int i = FindFreeCircleSlot();
+	int i = FindFreeCircleSlot();
 
-    if (i == -1)
-    {
-        return -1;
-    }
+	if (i == -1)
+	{
+		return -1;
+	}
 
-    CircleType type = CIRCLE_NORMAL;
-    circles[i].pointValue = 0;
+	CircleType type = CIRCLE_NORMAL;
+	circles[i].pointValue = 0;
 
-    switch (category)
-    {
-    case CATEGORY_NORMAL:
-        type = CIRCLE_NORMAL;
-        circles[i].pointValue = 10;
-        break;
+	switch (category)
+	{
+	case CATEGORY_NORMAL:
+		type = CIRCLE_NORMAL;
+		circles[i].pointValue = 10;
+		break;
 
-    case CATEGORY_PENALTY:
-        type = RandomCircleType(
-            penaltyTypes,
-            sizeof(penaltyTypes) / sizeof(penaltyTypes[0])
-        );
-        circles[i].pointValue = 10;
-        break;
+	case CATEGORY_PENALTY:
+		type = RandomCircleType(
+			penaltyTypes,
+			sizeof(penaltyTypes) / sizeof(penaltyTypes[0])
+		);
+		circles[i].pointValue = 10;
+		break;
 
-    case CATEGORY_BONUS:
-        type = RandomCircleType(
-            bonusTypes,
-            sizeof(bonusTypes) / sizeof(bonusTypes[0])
-        );
-        break;
+	case CATEGORY_BONUS:
+		type = RandomCircleType(
+			bonusTypes,
+			sizeof(bonusTypes) / sizeof(bonusTypes[0])
+		);
+		break;
 
-    case CATEGORY_DEBUFF:
-        type = RandomCircleType(
-            debuffTypes,
-            sizeof(debuffTypes) / sizeof(debuffTypes[0])
-        );
-        break;
-    }
+	case CATEGORY_DEBUFF:
+		type = RandomCircleType(
+			debuffTypes,
+			sizeof(debuffTypes) / sizeof(debuffTypes[0])
+		);
+		break;
+	}
 
-    float radius = (CP_Image_GetHeight(circleImages[0][1]) / 10.0f) * circleScale;
-    float windowWidth = (float)CP_System_GetWindowWidth();
-    float windowHeight = (float)CP_System_GetWindowHeight();
-    circles[i].radius = radius;
-    circleBaseRadius[i] = radius;
-    circles[i].type = type;
-    circles[i].category = category;
+	float radius = (CP_Image_GetHeight(circleImages[0][1]) / 10.0f) * circleScale;
+	float windowWidth = (float)CP_System_GetWindowWidth();
+	float windowHeight = (float)CP_System_GetWindowHeight();
+	circles[i].radius = radius;
+	circleBaseRadius[i] = radius;
+	circles[i].type = type;
+	circles[i].category = category;
 
-    circles[i].positionX =
-        CP_Random_RangeFloat(
-            radius,
-            windowWidth - radius 
-        );
+	circles[i].positionX =
+		CP_Random_RangeFloat(
+			radius,
+			windowWidth - radius
+		);
 
-    circles[i].positionY =
-        CP_Random_RangeFloat(
-            HUD_HEIGHT + radius, 
-            windowHeight - radius
-        );
+	circles[i].positionY =
+		CP_Random_RangeFloat(
+			HUD_HEIGHT + radius,
+			windowHeight - radius
+		);
 
-    // random direction + random speed
-    float angle = CP_Random_RangeFloat(0.0f, 2.0f * 3.14159265f);
-    float speed = CP_Random_RangeFloat(circleMinSpeed, circleMaxSpeed);
-    circleVelX[i] = cosf(angle) * speed;
-    circleVelY[i] = sinf(angle) * speed;
-    circles[i].timeRemaining = (float)(rand() % 5 + 2);
-    circleMaxLife[i] = circles[i].timeRemaining;
-    circles[i].isActive = 1;
+	// random direction + random speed
+	float angle = CP_Random_RangeFloat(0.0f, 2.0f * 3.14159265f);
+	float speed = CP_Random_RangeFloat(circleMinSpeed, circleMaxSpeed);
+	circleVelX[i] = cosf(angle) * speed;
+	circleVelY[i] = sinf(angle) * speed;
+	circles[i].timeRemaining = (float)(rand() % 5 + 2);
+	circleMaxLife[i] = circles[i].timeRemaining;
+	circles[i].isActive = 1;
 
-    return i;
+	return i;
 }
 
 
 static void TrySpawnCircle(CircleCategory category, int chancePercent)
 {
-    if (rand() % 100 < chancePercent)
-    {
-        SpawnCircle(category);
-    }
+	if (rand() % 100 < chancePercent)
+	{
+		SpawnCircle(category);
+	}
 }
 
 
 static void SpawnCircleWave(void)
 {
-    TrySpawnCircle(CATEGORY_NORMAL, SPAWN_CHANCE_NORMAL);
-    TrySpawnCircle(CATEGORY_NORMAL, SPAWN_CHANCE_EXTRA_NORMAL);
-    TrySpawnCircle(CATEGORY_PENALTY, SPAWN_CHANCE_PENALTY);
+	TrySpawnCircle(CATEGORY_NORMAL, SPAWN_CHANCE_NORMAL);
+	TrySpawnCircle(CATEGORY_NORMAL, SPAWN_CHANCE_EXTRA_NORMAL);
+	TrySpawnCircle(CATEGORY_PENALTY, SPAWN_CHANCE_PENALTY);
 
-    if (selectedMode == MODE_TRICK)
-    {
-        TrySpawnCircle(CATEGORY_DEBUFF, SPAWN_CHANCE_DEBUFF);
-    }
-    else
-    {
-        TrySpawnCircle(CATEGORY_BONUS, SPAWN_CHANCE_BONUS);
-    }
+	if (selectedMode == MODE_TRICK)
+	{
+		TrySpawnCircle(CATEGORY_DEBUFF, SPAWN_CHANCE_DEBUFF);
+	}
+	else
+	{
+		TrySpawnCircle(CATEGORY_BONUS, SPAWN_CHANCE_BONUS);
+	}
 }
 
 static void SetupLevelDifficulty(void)
 {
-    int level = selectedLevel;
+	int level = selectedLevel;
 
-    if (level < 1)
-        level = 1;
+	if (level < 1)
+		level = 1;
 
-    /* Default settings */
-    circleScale = 1.5f;
-    circleMinSpeed = 100.0f;
-    circleMaxSpeed = 200.0f;
-    spawnInterval = 1.0f;
-    levelTimeLimit = 60.0f;
+	/* Default settings */
+	circleScale = 1.5f;
+	circleMinSpeed = 100.0f;
+	circleMaxSpeed = 200.0f;
+	spawnInterval = 1.0f;
+	levelTimeLimit = 60.0f;
 
-    /* Normal Levels 1-5 */
-    if (level <= 5)
-    {
-        targetScore = 200 + (level - 1) * 100;
+	/* Normal Levels 1-5 */
+	if (level <= 5)
+	{
+		targetScore = 200 + (level - 1) * 100;
 
-        if (selectedMode == MODE_AIM)
-        {
-            circleScale = 1.8f - (level - 1) * 0.25f;
-            circleMinSpeed = 150.0f + (level - 1) * 20.0f;
-            circleMaxSpeed = 200.0f + (level - 1) * 20.0f;
-            spawnInterval = 1.2f;
-        }
-        else if (selectedMode == MODE_RUSH)
-        {
-            circleScale = 1.5f;
-            circleMinSpeed = 170.0f + (level - 1) * 40.0f;
-            circleMaxSpeed = 220.0f + (level - 1) * 40.0f;
-            spawnInterval = 1.5f - (level - 1) * 0.2f;
-        }
-        else if (selectedMode == MODE_TRICK)
-        {
-            circleScale = 1.5f;
-            circleMinSpeed = 140.0f;
-            circleMaxSpeed = 200.0f;
-            spawnInterval = 1.0f;
-        }
-    }
-    else if (level == LEVEL_UNLIMITED)
-    {
-        /* Unlimited starting difficulty */
-        targetScore = 200;
+		if (selectedMode == MODE_AIM)
+		{
+			circleScale = 1.8f - (level - 1) * 0.25f;
+			circleMinSpeed = 150.0f + (level - 1) * 20.0f;
+			circleMaxSpeed = 200.0f + (level - 1) * 20.0f;
+			spawnInterval = 1.2f;
+		}
+		else if (selectedMode == MODE_RUSH)
+		{
+			circleScale = 1.5f;
+			circleMinSpeed = 170.0f + (level - 1) * 40.0f;
+			circleMaxSpeed = 220.0f + (level - 1) * 40.0f;
+			spawnInterval = 1.5f - (level - 1) * 0.2f;
+		}
+		else if (selectedMode == MODE_TRICK)
+		{
+			circleScale = 1.5f;
+			circleMinSpeed = 140.0f;
+			circleMaxSpeed = 200.0f;
+			spawnInterval = 1.0f;
+		}
+	}
+	else if (level == LEVEL_UNLIMITED)
+	{
+		/* Unlimited starting difficulty */
+		targetScore = 200;
 
-        if (selectedMode == MODE_AIM)
-        {
-            circleScale = 0.8f;
-            circleMinSpeed = 230.0f;
-            circleMaxSpeed = 280.0f;
-            spawnInterval = 1.2f;
-        }
-        else if (selectedMode == MODE_RUSH)
-        {
-            circleScale = 1.5f;
-            circleMinSpeed = 330.0f;
-            circleMaxSpeed = 380.0f;
-            spawnInterval = 0.7f;
-        }
-        else if (selectedMode == MODE_TRICK)
-        {
-            circleScale = 1.5f;
-            circleMinSpeed = 140.0f;
-            circleMaxSpeed = 200.0f;
-            spawnInterval = 1.0f;
-        }
-    }
+		if (selectedMode == MODE_AIM)
+		{
+			circleScale = 0.8f;
+			circleMinSpeed = 230.0f;
+			circleMaxSpeed = 280.0f;
+			spawnInterval = 1.2f;
+		}
+		else if (selectedMode == MODE_RUSH)
+		{
+			circleScale = 1.5f;
+			circleMinSpeed = 330.0f;
+			circleMaxSpeed = 380.0f;
+			spawnInterval = 0.7f;
+		}
+		else if (selectedMode == MODE_TRICK)
+		{
+			circleScale = 1.5f;
+			circleMinSpeed = 140.0f;
+			circleMaxSpeed = 200.0f;
+			spawnInterval = 1.0f;
+		}
+	}
 
-    /* Minimum spawn interval */
-    if (spawnInterval < 0.25f)
-    {
-        spawnInterval = 0.25f;
-    }
+	/* Minimum spawn interval */
+	if (spawnInterval < 0.25f)
+	{
+		spawnInterval = 0.25f;
+	}
 }
 
 static void UpdateCircles(float dt)
 {
-    float windowWidth = (float)CP_System_GetWindowWidth();
-    float windowHeight = (float)CP_System_GetWindowHeight();
+	float windowWidth = (float)CP_System_GetWindowWidth();
+	float windowHeight = (float)CP_System_GetWindowHeight();
 
-    // move + bounce off screen edges
-    for (int i = 0; i < MAX_CIRCLES; i++)
-    {
-        if (!circles[i].isActive) continue;
+	// move + bounce off screen edges
+	for (int i = 0; i < MAX_CIRCLES; i++)
+	{
+		if (!circles[i].isActive) continue;
 
-        //decreasing time for circles
-        circles[i].timeRemaining -= dt;
+		//decreasing time for circles
+		circles[i].timeRemaining -= dt;
 
-        //removing circle if time = 0
-        if (circles[i].timeRemaining <= 0.0f)
-        {
-            circles[i].isActive = 0;
-            continue;
-        }
-        float lifeRatio = circles[i].timeRemaining / circleMaxLife[i];
-        float shrink = 1.0f;
+		//removing circle if time = 0
+		if (circles[i].timeRemaining <= 0.0f)
+		{
+			circles[i].isActive = 0;
+			continue;
+		}
+		float lifeRatio = circles[i].timeRemaining / circleMaxLife[i];
+		float shrink = 1.0f;
 
-        if (lifeRatio < SHRINK_START_RATIO)
-        {
-            float t = lifeRatio / SHRINK_START_RATIO;
-            shrink = MIN_SHRINK_SCALE + (1.0f - MIN_SHRINK_SCALE) * t;
-        }
+		if (lifeRatio < SHRINK_START_RATIO)
+		{
+			float t = lifeRatio / SHRINK_START_RATIO;
+			shrink = MIN_SHRINK_SCALE + (1.0f - MIN_SHRINK_SCALE) * t;
+		}
 
-        circles[i].radius = circleBaseRadius[i] * shrink;
+		circles[i].radius = circleBaseRadius[i] * shrink;
 
-        circles[i].positionX += circleVelX[i] * dt;
-        circles[i].positionY += circleVelY[i] * dt;
+		circles[i].positionX += circleVelX[i] * dt;
+		circles[i].positionY += circleVelY[i] * dt;
 
-        float r = circles[i].radius;
+		float r = circles[i].radius;
 
-        if (circles[i].positionX < r)
-        {
-            circles[i].positionX = r;
-            circleVelX[i] = fabsf(circleVelX[i]);
-        }
-        else if (circles[i].positionX > windowWidth - r)
-        {
-            circles[i].positionX = windowWidth - r;
-            circleVelX[i] = -fabsf(circleVelX[i]);
-        }
+		if (circles[i].positionX < r)
+		{
+			circles[i].positionX = r;
+			circleVelX[i] = fabsf(circleVelX[i]);
+		}
+		else if (circles[i].positionX > windowWidth - r)
+		{
+			circles[i].positionX = windowWidth - r;
+			circleVelX[i] = -fabsf(circleVelX[i]);
+		}
 
-        if (circles[i].positionY < HUD_HEIGHT + r)
-        {
-            circles[i].positionY = HUD_HEIGHT + r;
-            circleVelY[i] = fabsf(circleVelY[i]);
-        }
-        else if (circles[i].positionY > windowHeight - r)
-        {
-            circles[i].positionY = windowHeight - r;
-            circleVelY[i] = -fabsf(circleVelY[i]);
-        }
-    }
+		if (circles[i].positionY < HUD_HEIGHT + r)
+		{
+			circles[i].positionY = HUD_HEIGHT + r;
+			circleVelY[i] = fabsf(circleVelY[i]);
+		}
+		else if (circles[i].positionY > windowHeight - r)
+		{
+			circles[i].positionY = windowHeight - r;
+			circleVelY[i] = -fabsf(circleVelY[i]);
+		}
+	}
 
-    // circle vs circle: reverse direction when they bump
-    for (int i = 0; i < MAX_CIRCLES; i++)
-    {
-        if (!circles[i].isActive) continue;
+	// circle vs circle: reverse direction when they bump
+	for (int i = 0; i < MAX_CIRCLES; i++)
+	{
+		if (!circles[i].isActive) continue;
 
-        for (int j = i + 1; j < MAX_CIRCLES; j++)
-        {
-            if (!circles[j].isActive) continue;
+		for (int j = i + 1; j < MAX_CIRCLES; j++)
+		{
+			if (!circles[j].isActive) continue;
 
-            float dx = circles[j].positionX - circles[i].positionX;
-            float dy = circles[j].positionY - circles[i].positionY;
-            float minDist = circles[i].radius + circles[j].radius;
-            float distSq = dx * dx + dy * dy;
+			float dx = circles[j].positionX - circles[i].positionX;
+			float dy = circles[j].positionY - circles[i].positionY;
+			float minDist = circles[i].radius + circles[j].radius;
+			float distSq = dx * dx + dy * dy;
 
-            if (distSq < minDist * minDist)
-            {
-                float dist = sqrtf(distSq);
+			if (distSq < minDist * minDist)
+			{
+				float dist = sqrtf(distSq);
 
-                // avoid divide by zero if centers are identical
-                if (dist < 0.0001f)
-                {
-                    dx = 1.0f;
-                    dy = 0.0f;
-                    dist = 1.0f;
-                }
+				// avoid divide by zero if centers are identical
+				if (dist < 0.0001f)
+				{
+					dx = 1.0f;
+					dy = 0.0f;
+					dist = 1.0f;
+				}
 
-                // push them apart so they don't stay stuck together
-                float overlap = (minDist - dist) / 2.0f;
-                float nx = dx / dist;
-                float ny = dy / dist;
+				// push them apart so they don't stay stuck together
+				float overlap = (minDist - dist) / 2.0f;
+				float nx = dx / dist;
+				float ny = dy / dist;
 
-                circles[i].positionX -= nx * overlap;
-                circles[i].positionY -= ny * overlap;
-                circles[j].positionX += nx * overlap;
-                circles[j].positionY += ny * overlap;
+				circles[i].positionX -= nx * overlap;
+				circles[i].positionY -= ny * overlap;
+				circles[j].positionX += nx * overlap;
+				circles[j].positionY += ny * overlap;
 
-                //velocity components along the collision normal
-                float viN = circleVelX[i] * nx + circleVelY[i] * ny;
-                float vjN = circleVelX[j] * nx + circleVelY[j] * ny;
-                //only bounce if they are moving toward each other
-                if (viN - vjN > 0.0f)
-                {
-                    //note each circle speed before collision
-                    float speedI = sqrtf(circleVelX[i] * circleVelX[i] + circleVelY[i] * circleVelY[i]);
-                    float speedJ = sqrtf(circleVelX[j] * circleVelX[j] + circleVelY[j] * circleVelY[j]);
+				//velocity components along the collision normal
+				float viN = circleVelX[i] * nx + circleVelY[i] * ny;
+				float vjN = circleVelX[j] * nx + circleVelY[j] * ny;
+				//only bounce if they are moving toward each other
+				if (viN - vjN > 0.0f)
+				{
+					//note each circle speed before collision
+					float speedI = sqrtf(circleVelX[i] * circleVelX[i] + circleVelY[i] * circleVelY[i]);
+					float speedJ = sqrtf(circleVelX[j] * circleVelX[j] + circleVelY[j] * circleVelY[j]);
 
-                    float diff = vjN - viN;
-                    circleVelX[i] += diff * nx;
-                    circleVelY[i] += diff * ny;
-                    circleVelX[j] -= diff * nx;
-                    circleVelY[j] -= diff * ny;
+					float diff = vjN - viN;
+					circleVelX[i] += diff * nx;
+					circleVelY[i] += diff * ny;
+					circleVelX[j] -= diff * nx;
+					circleVelY[j] -= diff * ny;
 
-                    //give each circle its original speed before collision
-                    float newSpeedI = sqrtf(circleVelX[i] * circleVelX[i] + circleVelY[i] * circleVelY[i]);
-                    float newSpeedJ = sqrtf(circleVelX[j] * circleVelX[j] + circleVelY[j] * circleVelY[j]);
+					//give each circle its original speed before collision
+					float newSpeedI = sqrtf(circleVelX[i] * circleVelX[i] + circleVelY[i] * circleVelY[i]);
+					float newSpeedJ = sqrtf(circleVelX[j] * circleVelX[j] + circleVelY[j] * circleVelY[j]);
 
-                    if (newSpeedI > 0.0001f)
-                    {
-                        circleVelX[i] *= speedI / newSpeedI;
-                        circleVelY[i] *= speedI / newSpeedI;
-                    }
-                    else
-                    {
-                        circleVelX[i] = -nx * speedI;
-                        circleVelY[i] = -ny * speedI;
-                    }
+					if (newSpeedI > 0.0001f)
+					{
+						circleVelX[i] *= speedI / newSpeedI;
+						circleVelY[i] *= speedI / newSpeedI;
+					}
+					else
+					{
+						circleVelX[i] = -nx * speedI;
+						circleVelY[i] = -ny * speedI;
+					}
 
-                    if (newSpeedJ > 0.0001f)
-                    {
-                        circleVelX[j] *= speedJ / newSpeedJ;
-                        circleVelY[j] *= speedJ / newSpeedJ;
-                    }
-                    else
-                    {
-                        circleVelX[j] = nx * speedJ;
-                        circleVelY[j] = ny * speedJ;
-                    }
-                }
-            }
-        }
-    }
+					if (newSpeedJ > 0.0001f)
+					{
+						circleVelX[j] *= speedJ / newSpeedJ;
+						circleVelY[j] *= speedJ / newSpeedJ;
+					}
+					else
+					{
+						circleVelX[j] = nx * speedJ;
+						circleVelY[j] = ny * speedJ;
+					}
+				}
+			}
+		}
+	}
 }
 
 static void DrawHUD(void)
 {
-    char text[64];
-    const char* modeName = "AIM";
+	char text[64];
+	const char* modeName = "AIM";
 
-    float windowWidth = (float)CP_System_GetWindowWidth();
-    float spacing = windowWidth / 6.0f;
-    float y = HUD_HEIGHT/2;
+	float windowWidth = (float)CP_System_GetWindowWidth();
+	float spacing = windowWidth / 6.0f;
+	float y = HUD_HEIGHT / 2;
 
-    // HUD background
-    CP_Settings_RectMode(CP_POSITION_CENTER);
-    CP_Settings_NoStroke();
-    CP_Settings_Fill(CP_Color_Create(8, 18, 30, 220));
+	// HUD background
+	CP_Settings_RectMode(CP_POSITION_CENTER);
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(CP_Color_Create(8, 18, 30, 220));
 
-    CP_Graphics_DrawRect(windowWidth / 2.0f, y,
-        windowWidth, HUD_HEIGHT);
+	CP_Graphics_DrawRect(windowWidth / 2.0f, y,
+		windowWidth, HUD_HEIGHT);
 
-    // Font settings
-    CP_Font_Set(gameFont);
-    CP_Settings_TextSize(75.0f);
-    CP_Settings_TextAlignment(
-        CP_TEXT_ALIGN_H_CENTER,
-        CP_TEXT_ALIGN_V_MIDDLE
-    );
+	// Font settings
+	CP_Font_Set(gameFont);
+	CP_Settings_TextSize(75.0f);
+	CP_Settings_TextAlignment(
+		CP_TEXT_ALIGN_H_CENTER,
+		CP_TEXT_ALIGN_V_MIDDLE
+	);
 
-    CP_Settings_NoStroke();
-    CP_Settings_Fill(COL_WHITE);
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(COL_WHITE);
 
-    // Time
-    snprintf(text, sizeof(text), "Time: %d",
-        (int)ceilf(player.timeRemaining));
-    CP_Font_DrawText(text, spacing * 0.5f, y);
+	// Time
+	snprintf(text, sizeof(text), "Time: %d",
+		(int)ceilf(player.timeRemaining));
+	CP_Font_DrawText(text, spacing * 0.5f, y);
 
-    // Points
-    snprintf(text, sizeof(text), "Points: %d", player.points);
-    CP_Font_DrawText(text, spacing * 1.5f, y);
+	// Points
+	snprintf(text, sizeof(text), "Points: %d", player.points);
+	CP_Font_DrawText(text, spacing * 1.5f, y);
 
-    if (selectedLevel != LEVEL_UNLIMITED)
-    {
-        for (int i = 0; i < player.hearts; i++)
-        {
-            CP_Image_Draw(
-                heartIcon,
-                spacing * 2.15f + (i * (CP_Image_GetWidth(heartIcon) * 0.15f)),
-                y,
-                CP_Image_GetWidth(heartIcon) * 0.15f,
-                CP_Image_GetHeight(heartIcon) * 0.15f,
-                255
-            );
-        }
-    }
+	if (selectedLevel != LEVEL_UNLIMITED)
+	{
+		for (int i = 0; i < player.hearts; i++)
+		{
+			CP_Image_Draw(
+				heartIcon,
+				spacing * 2.15f + (i * (CP_Image_GetWidth(heartIcon) * 0.15f)),
+				y,
+				CP_Image_GetWidth(heartIcon) * 0.15f,
+				CP_Image_GetHeight(heartIcon) * 0.15f,
+				255
+			);
+		}
+	}
 
-    //Mode
-    if (selectedMode == MODE_RUSH)
-        modeName = "RUSH";
-    else if (selectedMode == MODE_TRICK)
-        modeName = "TRICK";
+	//Mode
+	if (selectedMode == MODE_RUSH)
+		modeName = "RUSH";
+	else if (selectedMode == MODE_TRICK)
+		modeName = "TRICK";
 
-    // Mode
-    snprintf(text, sizeof(text), "Mode: %s", modeName);
-    CP_Font_DrawText(text, spacing * 3.5f, y);
+	// Mode
+	snprintf(text, sizeof(text), "Mode: %s", modeName);
+	CP_Font_DrawText(text, spacing * 3.5f, y);
 
-    /* Level / Unlimited stage */
-    if (selectedLevel == LEVEL_UNLIMITED)
-    {
-        snprintf(text, sizeof(text), "Stage: %d", unlimitedStage);
-    }
-    else
-    {
-        snprintf(text, sizeof(text), "Level: %d", selectedLevel);
-    }
+	/* Level / Unlimited stage */
+	if (selectedLevel == LEVEL_UNLIMITED)
+	{
+		snprintf(text, sizeof(text), "Stage: %d", unlimitedStage);
+	}
+	else
+	{
+		snprintf(text, sizeof(text), "Level: %d", selectedLevel);
+	}
 
-    CP_Font_DrawText(text, spacing * 4.5f, y);
+	CP_Font_DrawText(text, spacing * 4.5f, y);
 
-    // Target
-    snprintf(text, sizeof(text), "Target: %d", targetScore);
-    CP_Font_DrawText(text, spacing * 5.5f, y);
+	// Target
+	snprintf(text, sizeof(text), "Target: %d", targetScore);
+	CP_Font_DrawText(text, spacing * 5.5f, y);
 }
 
 static void DrawCombo(void)
 {
-    if (comboCount < 2) return;
+	if (comboCount < 2) return;
 
-    char text[48];
-    float rx = CP_System_GetWindowWidth() - 20.0f;
-    float y = HUD_HEIGHT + 40.0f;
-    float barW = 200.0f * (comboTimer / COMBO_WINDOW);
+	char text[48];
+	float rx = CP_System_GetWindowWidth() - 20.0f;
+	float y = HUD_HEIGHT + 40.0f;
+	float barW = 200.0f * (comboTimer / COMBO_WINDOW);
 
-    CP_Font_Set(gameFont);
-    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
-    CP_Settings_RectMode(CP_POSITION_CENTER);
-    CP_Settings_NoStroke();
-    CP_Settings_Fill(CP_Color_Create(80, 40, 10, 200));
-    CP_Graphics_DrawRect((float)CP_System_GetWindowWidth() * 0.95f, y, (float)CP_System_GetWindowWidth() / 5.0f, (float)CP_System_GetWindowHeight() / 5.0f);
+	CP_Font_Set(gameFont);
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_RIGHT, CP_TEXT_ALIGN_V_MIDDLE);
+	CP_Settings_RectMode(CP_POSITION_CENTER);
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(CP_Color_Create(80, 40, 10, 200));
+	CP_Graphics_DrawRect((float)CP_System_GetWindowWidth() * 0.95f, y, (float)CP_System_GetWindowWidth() / 5.0f, (float)CP_System_GetWindowHeight() / 5.0f);
 
-    CP_Settings_Fill(COL_YELLOW);
-    CP_Settings_TextSize(70.0f);
-    snprintf(text, sizeof(text), "COMBO x%d", comboCount);
-    CP_Font_DrawText(text, rx, y);
+	CP_Settings_Fill(COL_YELLOW);
+	CP_Settings_TextSize(70.0f);
+	snprintf(text, sizeof(text), "COMBO x%d", comboCount);
+	CP_Font_DrawText(text, rx, y);
 
-    CP_Settings_TextSize(40.0f);
-    snprintf(text, sizeof(text), "%.1fx points  -  %.1fs", GetComboMultiplier(), comboTimer);
-    CP_Font_DrawText(text, rx, y + 40.0f);
+	CP_Settings_TextSize(40.0f);
+	snprintf(text, sizeof(text), "%.1fx points  -  %.1fs", GetComboMultiplier(), comboTimer);
+	CP_Font_DrawText(text, rx, y + 40.0f);
 
-    CP_Graphics_DrawRect(rx - barW / 2.0f, y + 70.0f, barW, 8.0f);
+	CP_Graphics_DrawRect(rx - barW / 2.0f, y + 70.0f, barW, 8.0f);
 }
 
 static const char* GetEffectName(CircleType type)
 {
-    switch (type)
-    {
-    case CIRCLE_DOUBLE_POINTS:  return "2X POINTS";
-    case CIRCLE_DARKNESS:       return "DARKNESS";
-    case CIRCLE_INVERTED_MOUSE: return "INVERTED";
-    case CIRCLE_COLOURBLIND:    return "COLOR BLIND";
-    case CIRCLE_LOSE_HEART:     return "LIFE LOST";
-    case CIRCLE_LOSE_TIME:      return "TIME LOST";
-    case CIRCLE_LOSE_POINTS:    return "POINTS LOST";
-    default:                    return "";
-    }
+	switch (type)
+	{
+	case CIRCLE_DOUBLE_POINTS:  return "2X POINTS";
+	case CIRCLE_DARKNESS:       return "DARKNESS";
+	case CIRCLE_INVERTED_MOUSE: return "INVERTED";
+	case CIRCLE_COLOURBLIND:    return "COLOR BLIND";
+	case CIRCLE_LOSE_HEART:     return "LIFE LOST";
+	case CIRCLE_LOSE_TIME:      return "TIME LOST";
+	case CIRCLE_LOSE_POINTS:    return "POINTS LOST";
+	default:                    return "";
+	}
 }
 
 static void DrawEffectsTimer(void)
 {
-    const float boxW = CP_System_GetWindowWidth() / 7.0f;
-    const float boxH = CP_System_GetWindowHeight() / 8.0f;
-    const float gap = 10.0f;
-    const float startX = 10.0f;
-    const float boxY = HUD_HEIGHT + gap + boxH / 2.0f;
+	const float boxW = CP_System_GetWindowWidth() / 7.0f;
+	const float boxH = CP_System_GetWindowHeight() / 8.0f;
+	const float gap = 10.0f;
+	const float startX = 10.0f;
+	const float boxY = HUD_HEIGHT + gap + boxH / 2.0f;
 
-    int slot = 0;
+	int slot = 0;
 
-    CP_Settings_RectMode(CP_POSITION_CENTER);
-    CP_Settings_NoStroke();
-    CP_Font_Set(gameFont);
-    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+	CP_Settings_RectMode(CP_POSITION_CENTER);
+	CP_Settings_NoStroke();
+	CP_Font_Set(gameFont);
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
 
-    for (int i = 0; i < CIRCLE_TYPE_COUNT; i++)
-    {
+	for (int i = 0; i < CIRCLE_TYPE_COUNT; i++)
+	{
 
-        if (IsEffectActive(i))
-        {
-            if (i >= CIRCLE_LOSE_POINTS && i <= CIRCLE_LOSE_TIME) continue;
+		if (IsEffectActive(i))
+		{
+			if (i >= CIRCLE_LOSE_POINTS && i <= CIRCLE_LOSE_TIME) continue;
 
-            float boxX = startX + boxW / 2.0f + slot * (boxW + gap);
+			float boxX = startX + boxW / 2.0f + slot * (boxW + gap);
 
-            if (i == CIRCLE_DOUBLE_POINTS)
-                CP_Settings_Fill(CP_Color_Create(20, 90, 40, 200));
-            else
-                CP_Settings_Fill(CP_Color_Create(110, 25, 25, 200));
-            CP_Graphics_DrawRect(boxX, boxY, boxW, boxH);
+			if (i == CIRCLE_DOUBLE_POINTS)
+				CP_Settings_Fill(CP_Color_Create(20, 90, 40, 200));
+			else
+				CP_Settings_Fill(CP_Color_Create(110, 25, 25, 200));
+			CP_Graphics_DrawRect(boxX, boxY, boxW, boxH);
 
-            CP_Settings_Fill(COL_WHITE);
-            CP_Settings_TextSize(60.0f);
-            CP_Font_DrawText(
-                GetEffectName(i),
-                boxX,
-                boxY - 0.10f * boxY);
+			CP_Settings_Fill(COL_WHITE);
+			CP_Settings_TextSize(60.0f);
+			CP_Font_DrawText(
+				GetEffectName(i),
+				boxX,
+				boxY - 0.10f * boxY);
 
-            float barMax = 0.9f * boxW;
+			float barMax = 0.9f * boxW;
 
-            float barW = (effectTimer[i] / effectTimerMax[i]) * barMax;
-            CP_Graphics_DrawRect(boxX, boxY + 0.15f * boxY, barW, boxY / 10.0f);
+			float barW = (effectTimer[i] / effectTimerMax[i]) * barMax;
+			CP_Graphics_DrawRect(boxX, boxY + 0.15f * boxY, barW, boxY / 10.0f);
 
-            slot++;
-        };
-    }
+			slot++;
+		};
+	}
 }
 
 static void DrawEffectsBanner(void)
 {
-    const float boxW = CP_System_GetWindowWidth() * 0.2f;
-    const float boxH = CP_System_GetWindowHeight() / 8.0f;
-    const float gap = 10.0f;
-    const float startY = HUD_HEIGHT;
-    const float boxX = CP_System_GetWindowWidth() / 2.0f;
+	const float boxW = CP_System_GetWindowWidth() * 0.2f;
+	const float boxH = CP_System_GetWindowHeight() / 8.0f;
+	const float gap = 10.0f;
+	const float startY = HUD_HEIGHT;
+	const float boxX = CP_System_GetWindowWidth() / 2.0f;
 
-    int slot = 0;
+	int slot = 0;
 
-    CP_Settings_RectMode(CP_POSITION_CENTER);
-    CP_Settings_NoStroke();
-    CP_Font_Set(gameFont);
-    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+	CP_Settings_RectMode(CP_POSITION_CENTER);
+	CP_Settings_NoStroke();
+	CP_Font_Set(gameFont);
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
 
-    for (int i = 0; i < CIRCLE_TYPE_COUNT; i++)
-    {
-        if (IsEffectActive(i) && (i >= CIRCLE_LOSE_POINTS && i <= CIRCLE_LOSE_TIME)
-            )
-        {
+	for (int i = 0; i < CIRCLE_TYPE_COUNT; i++)
+	{
+		if (IsEffectActive(i) && (i >= CIRCLE_LOSE_POINTS && i <= CIRCLE_LOSE_TIME)
+			)
+		{
 
-            float boxY = startY + boxH / 2.0f + slot * (boxH + gap);
+			float boxY = startY + boxH / 2.0f + slot * (boxH + gap);
 
-            CP_Settings_Fill(CP_Color_Create(110, 25, 25, 200));
-            CP_Graphics_DrawRect(boxX, boxY, boxW, boxH);
+			CP_Settings_Fill(CP_Color_Create(110, 25, 25, 200));
+			CP_Graphics_DrawRect(boxX, boxY, boxW, boxH);
 
-            CP_Settings_Fill(COL_WHITE);
-            CP_Settings_TextSize(80.0f);
-            CP_Font_DrawText(
-                GetEffectName(i),
-                boxX,
-                boxY);
+			CP_Settings_Fill(COL_WHITE);
+			CP_Settings_TextSize(80.0f);
+			CP_Font_DrawText(
+				GetEffectName(i),
+				boxX,
+				boxY);
 
-            slot++;
-        };
-    };
+			slot++;
+		};
+	};
 }
 
 static void DrawResultScreen(void)
 {
-    float centerX = CP_System_GetWindowWidth() / 2.0f;
-    float centerY = CP_System_GetWindowHeight() / 2.0f;
+	float centerX = CP_System_GetWindowWidth() / 2.0f;
+	float centerY = CP_System_GetWindowHeight() / 2.0f;
 
-    float buttonY = centerY + 170.0f;
-    float buttonWidth = 310.0f;
-    float buttonHeight = 90.0f;
+	float buttonY = centerY + 170.0f;
+	float buttonWidth = 310.0f;
+	float buttonHeight = 90.0f;
 
-    int canNext = (gameStatus == GAME_WIN);
+	int canNext = (gameStatus == GAME_WIN);
 
-    float backX = canNext ? centerX - 335.0f : centerX - 167.5f;
-    float retryX = canNext ? centerX : centerX + 167.5f;
-    float nextX = centerX + 335.0f;
+	float backX = canNext ? centerX - 335.0f : centerX - 167.5f;
+	float retryX = canNext ? centerX : centerX + 167.5f;
+	float nextX = centerX + 335.0f;
 
-    int backHover;
-    int retryHover;
-    int nextHover = 0;
+	int backHover;
+	int retryHover;
+	int nextHover = 0;
 
-    // Darken background
-    CP_Settings_RectMode(CP_POSITION_CENTER);
-    CP_Settings_NoStroke();
-    CP_Settings_Fill(CP_Color_Create(0, 0, 0, 180));
+	// Darken background
+	CP_Settings_RectMode(CP_POSITION_CENTER);
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 180));
 
-    CP_Graphics_DrawRect(
-        centerX,
-        centerY,
-        (float)CP_System_GetWindowWidth(),
-        (float)CP_System_GetWindowHeight()
-    );
+	CP_Graphics_DrawRect(
+		centerX,
+		centerY,
+		(float)CP_System_GetWindowWidth(),
+		(float)CP_System_GetWindowHeight()
+	);
 
-    CP_Font_Set(gameFont);
-    CP_Settings_TextAlignment(
-        CP_TEXT_ALIGN_H_CENTER,
-        CP_TEXT_ALIGN_V_MIDDLE
-    );
-    CP_Settings_TextSize(120.0f);
+	CP_Font_Set(gameFont);
+	CP_Settings_TextAlignment(
+		CP_TEXT_ALIGN_H_CENTER,
+		CP_TEXT_ALIGN_V_MIDDLE
+	);
+	CP_Settings_TextSize(120.0f);
 
-    if (gameStatus == GAME_WIN)
-    {
-        CP_Settings_Fill(COL_GREEN);
-        CP_Font_DrawText("YOU WIN!", centerX, centerY);
-    }
-    else if (gameStatus == GAME_LOSE)
-    {
-        CP_Settings_Fill(COL_RED);
-        CP_Font_DrawText("YOU LOSE!", centerX, centerY);
-    }
+	if (gameStatus == GAME_WIN)
+	{
+		CP_Settings_Fill(COL_GREEN);
+		CP_Font_DrawText("YOU WIN!", centerX, centerY);
+	}
+	else if (gameStatus == GAME_LOSE)
+	{
+		CP_Settings_Fill(COL_RED);
+		CP_Font_DrawText("YOU LOSE!", centerX, centerY);
+	}
 
-    // Back to level selection
-    backHover = DrawButton(
-        backX, buttonY,
-        buttonWidth, buttonHeight,
-        "LEVELS", COL_RED
-    );
+	// Back to level selection
+	backHover = DrawButton(
+		backX, buttonY,
+		buttonWidth, buttonHeight,
+		"LEVELS", COL_RED
+	);
 
-    // Retry current level
-    retryHover = DrawButton(
-        retryX, buttonY,
-        buttonWidth, buttonHeight,
-        "RETRY", COL_YELLOW
-    );
+	// Retry current level
+	retryHover = DrawButton(
+		retryX, buttonY,
+		buttonWidth, buttonHeight,
+		"RETRY", COL_YELLOW
+	);
 
-    // // Next level (available after winning, including endless levels)
-    if (canNext)
-    {
-        nextHover = DrawButton(
-            nextX, buttonY,
-            buttonWidth, buttonHeight,
-            "NEXT", COL_GREEN
-        );
-    }
+	// // Next level (available after winning, including endless levels)
+	if (canNext)
+	{
+		nextHover = DrawButton(
+			nextX, buttonY,
+			buttonWidth, buttonHeight,
+			"NEXT", COL_GREEN
+		);
+	}
 
-    if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
-    {
-        if (backHover)
-        {
-            CP_Sound_Play(buttonSFX);
-            CP_Engine_SetNextGameState(
-                Level_Selection_Init,
-                Level_Selection_Update,
-                Level_Selection_Exit
-            );
-            return;
-        }
+	if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
+	{
+		if (backHover)
+		{
+			CP_Sound_Play(buttonSFX);
+			CP_Engine_SetNextGameState(
+				Level_Selection_Init,
+				Level_Selection_Update,
+				Level_Selection_Exit
+			);
+			return;
+		}
 
-        if (retryHover)
-        {
-            playFinish = 0;
-            CP_Sound_Play(buttonSFX);
-            CP_Engine_SetNextGameStateForced(
-                Game_Init,
-                Game_Update,
-                Game_Exit
-            );
-            return;
-        }
+		if (retryHover)
+		{
+			playFinish = 0;
+			CP_Sound_Play(buttonSFX);
+			CP_Engine_SetNextGameStateForced(
+				Game_Init,
+				Game_Update,
+				Game_Exit
+			);
+			return;
+		}
 
-        if (canNext && nextHover)
-        {
-            selectedLevel++;
+		if (canNext && nextHover)
+		{
+			selectedLevel++;
 
-            CP_Sound_Play(buttonSFX);
-            CP_Engine_SetNextGameStateForced(Game_Init, Game_Update,Game_Exit);
-            return;
-        }
-    }
+			CP_Sound_Play(buttonSFX);
+			CP_Engine_SetNextGameStateForced(Game_Init, Game_Update, Game_Exit);
+			return;
+		}
+	}
 }
 
 static void DrawPauseMenu(void)
 {
-    float centerX = CP_System_GetWindowWidth() / 2.0f;
-    float centerY = CP_System_GetWindowHeight() / 2.0f;
-    float buttonWidth = 500.0f;
-    float buttonHeight = 90.0f;
+	float centerX = CP_System_GetWindowWidth() / 2.0f;
+	float centerY = CP_System_GetWindowHeight() / 2.0f;
+	float buttonWidth = 500.0f;
+	float buttonHeight = 90.0f;
 
-    // Darken screen
-    CP_Settings_RectMode(CP_POSITION_CENTER);
-    CP_Settings_NoStroke();
-    CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
-    CP_Graphics_DrawRect(centerX, centerY,
-        (float)CP_System_GetWindowWidth(),
-        (float)CP_System_GetWindowHeight());
+	// Darken screen
+	CP_Settings_RectMode(CP_POSITION_CENTER);
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
+	CP_Graphics_DrawRect(centerX, centerY,
+		(float)CP_System_GetWindowWidth(),
+		(float)CP_System_GetWindowHeight());
 
-    CP_Font_Set(gameFont);
-    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-    CP_Settings_TextSize(120.0f);
-    CP_Settings_Fill(COL_WHITE);
+	CP_Font_Set(gameFont);
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+	CP_Settings_TextSize(120.0f);
+	CP_Settings_Fill(COL_WHITE);
 
-    if (pauseInSettings)
-    {
-        CP_Font_DrawText("SETTINGS", centerX, centerY - 250.0f);
+	if (pauseInSettings)
+	{
+		CP_Font_DrawText("SETTINGS", centerX, centerY - 250.0f);
 
-        Settings_DrawSlider(centerX, centerY - 20.0f);
+		SettingsDrawSlider(centerX, centerY - 20.0f);
 
-        int backHover = DrawButton(centerX, centerY + 160.0f, buttonWidth, buttonHeight, "BACK", COL_RED);
+		int backHover = DrawButton(centerX, centerY + 160.0f, buttonWidth, buttonHeight, "BACK", COL_RED);
 
-        if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT) && backHover)
-        {
-            CP_Sound_Play(buttonSFX);
-            pauseInSettings = 0;
-        }
-        return;
-    }
+		if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT) && backHover)
+		{
+			CP_Sound_Play(buttonSFX);
+			pauseInSettings = 0;
+		}
+		return;
+	}
 
-    CP_Font_DrawText("PAUSED", centerX, centerY - 150.0f);
+	CP_Font_DrawText("PAUSED", centerX, centerY - 150.0f);
 
-    int resumeHover = DrawButton(centerX, centerY + 20.0f, buttonWidth, buttonHeight, "RESUME", COL_GREEN);
-    int settingsHover = DrawButton(centerX, centerY + 140.0f, buttonWidth, buttonHeight, "SETTINGS", COL_YELLOW);
-    int menuHover = DrawButton(centerX, centerY + 260.0f, buttonWidth, buttonHeight, "RETURN TO MAIN MENU", COL_RED);
+	int resumeHover = DrawButton(centerX, centerY + 20.0f, buttonWidth, buttonHeight, "RESUME", COL_GREEN);
+	int settingsHover = DrawButton(centerX, centerY + 140.0f, buttonWidth, buttonHeight, "SETTINGS", COL_YELLOW);
+	int menuHover = DrawButton(centerX, centerY + 260.0f, buttonWidth, buttonHeight, "RETURN TO MAIN MENU", COL_RED);
 
-    if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
-    {
-        if (resumeHover)
-        {
-            CP_Sound_Play(buttonSFX);
-            gameStatus = GAME_PLAYING;
-        }
-        else if (settingsHover)
-        {
-            CP_Sound_Play(buttonSFX);
-            pauseInSettings = 1;
-        }
-        else if (menuHover)
-        {
-            CP_Sound_Play(buttonSFX);
-            CP_Engine_SetNextGameState(Main_Menu_Init, Main_Menu_Update, Main_Menu_Exit);
-        }
-    }
+	if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
+	{
+		if (resumeHover)
+		{
+			CP_Sound_Play(buttonSFX);
+			gameStatus = GAME_PLAYING;
+		}
+		else if (settingsHover)
+		{
+			CP_Sound_Play(buttonSFX);
+			pauseInSettings = 1;
+		}
+		else if (menuHover)
+		{
+			CP_Sound_Play(buttonSFX);
+			CP_Engine_SetNextGameState(Main_Menu_Init, Main_Menu_Update, Main_Menu_Exit);
+		}
+	}
 }
 
 static void DrawIntro(void)
 {
-    char text[96];
-    const char* modeName = "AIM";
-    const char* tip = "Targets get smaller each level";
+	char text[96];
+	const char* modeName = "AIM";
+	const char* tip = "Targets get smaller each level";
 
-    float centerX = CP_System_GetWindowWidth() / 2.0f;
-    float centerY = CP_System_GetWindowHeight() / 2.0f;
+	float centerX = CP_System_GetWindowWidth() / 2.0f;
+	float centerY = CP_System_GetWindowHeight() / 2.0f;
 
-    if (selectedMode == MODE_RUSH)
-    {
-        modeName = "RUSH";
-        tip = "Targets move and spawn faster each level";
-    }
-    else if (selectedMode == MODE_TRICK)
-    {
-        modeName = "TRICK";
-        tip = "Watch out for penalties and debuffs";
-    }
+	if (selectedMode == MODE_RUSH)
+	{
+		modeName = "RUSH";
+		tip = "Targets move and spawn faster each level";
+	}
+	else if (selectedMode == MODE_TRICK)
+	{
+		modeName = "TRICK";
+		tip = "Watch out for penalties and debuffs";
+	}
 
-    // dim the playfield
-    CP_Settings_RectMode(CP_POSITION_CENTER);
-    CP_Settings_NoStroke();
-    CP_Settings_Fill(CP_Color_Create(0, 0, 0, 200));
-    CP_Graphics_DrawRect(centerX, centerY,
-        (float)CP_System_GetWindowWidth(),
-        (float)CP_System_GetWindowHeight());
+	// dim the playfield
+	CP_Settings_RectMode(CP_POSITION_CENTER);
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 200));
+	CP_Graphics_DrawRect(centerX, centerY,
+		(float)CP_System_GetWindowWidth(),
+		(float)CP_System_GetWindowHeight());
 
-    CP_Font_Set(gameFont);
-    CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+	CP_Font_Set(gameFont);
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
 
-    CP_Settings_Fill(COL_GREEN);
-    CP_Settings_TextSize(120.0f);
+	CP_Settings_Fill(COL_GREEN);
+	CP_Settings_TextSize(120.0f);
 
-    if (selectedLevel == LEVEL_UNLIMITED)
-    {
-        snprintf(text, sizeof(text), "%s - UNLIMITED", modeName);
-    }
-    else
-    {
-        snprintf(text, sizeof(text), "%s - LEVEL %d", modeName, selectedLevel);
-    }
+	if (selectedLevel == LEVEL_UNLIMITED)
+	{
+		snprintf(text, sizeof(text), "%s - UNLIMITED", modeName);
+	}
+	else
+	{
+		snprintf(text, sizeof(text), "%s - LEVEL %d", modeName, selectedLevel);
+	}
 
-    CP_Font_DrawText(text, centerX, centerY - 200.0f);
-    CP_Settings_Fill(COL_WHITE);
-    CP_Settings_TextSize(90.0f);
-    snprintf(text, sizeof(text), "Reach %d points in %d seconds", targetScore, (int)levelTimeLimit);
-    CP_Font_DrawText(text, centerX, centerY - 60.0f);
+	CP_Font_DrawText(text, centerX, centerY - 200.0f);
+	CP_Settings_Fill(COL_WHITE);
+	CP_Settings_TextSize(90.0f);
+	snprintf(text, sizeof(text), "Reach %d points in %d seconds", targetScore, (int)levelTimeLimit);
+	CP_Font_DrawText(text, centerX, centerY - 60.0f);
 
-    CP_Settings_TextSize(60.0f);
-    CP_Font_DrawText(tip, centerX, centerY + 40.0f);
+	CP_Settings_TextSize(60.0f);
+	CP_Font_DrawText(tip, centerX, centerY + 40.0f);
 
-    CP_Settings_Fill(COL_WHITE);
-    CP_Settings_TextSize(160.0f);
-    snprintf(text, sizeof(text), "%d", (int)ceilf(introTimer));
-    CP_Font_DrawText(text, centerX, centerY + 200.0f);
+	CP_Settings_Fill(COL_WHITE);
+	CP_Settings_TextSize(160.0f);
+	snprintf(text, sizeof(text), "%d", (int)ceilf(introTimer));
+	CP_Font_DrawText(text, centerX, centerY + 200.0f);
 }
 
 void Game_Init(void)
 {
-    if (menuMusic) {
-        CP_Sound_Free(menuMusic);
-    }
-    menuMusic = NULL;
-    playFinish = 0;
-    gameStatus = GAME_PLAYING;
-    introTimer = INTRO_DURATION;
-    pauseInSettings = 0;
+	if (menuMusic) {
+		CP_Sound_Free(menuMusic);
+	}
+	menuMusic = NULL;
+	playFinish = 0;
+	gameStatus = GAME_PLAYING;
+	introTimer = INTRO_DURATION;
+	pauseInSettings = 0;
 
-    ResetVirtualCursor();
+	ResetVirtualCursor();
 
-    circleImages[0][CATEGORY_NORMAL] =
-        CP_Image_Load("Assets/circleNormal.png");
+	circleImages[0][CATEGORY_NORMAL] =
+		CP_Image_Load("Assets/circleNormal.png");
 
-    circleImages[0][CATEGORY_PENALTY] =
-        CP_Image_Load("Assets/circlePenalty.png");
+	circleImages[0][CATEGORY_PENALTY] =
+		CP_Image_Load("Assets/circlePenalty.png");
 
-    circleImages[0][CATEGORY_BONUS] =
-        CP_Image_Load("Assets/circleBonus.png");
+	circleImages[0][CATEGORY_BONUS] =
+		CP_Image_Load("Assets/circleBonus.png");
 
-    circleImages[0][CATEGORY_DEBUFF] =
-        CP_Image_Load("Assets/circleDebuff.png");
+	circleImages[0][CATEGORY_DEBUFF] =
+		CP_Image_Load("Assets/circleDebuff.png");
 
-    // all yellow
-    circleImages[1][CATEGORY_NORMAL] =
-        CP_Image_Load("Assets/circleNormal.png");
+	// all yellow
+	circleImages[1][CATEGORY_NORMAL] =
+		CP_Image_Load("Assets/circleNormal.png");
 
-    circleImages[1][CATEGORY_PENALTY] =
-        CP_Image_Load("Assets/yellowPenalty.png");
+	circleImages[1][CATEGORY_PENALTY] =
+		CP_Image_Load("Assets/yellowPenalty.png");
 
-    circleImages[1][CATEGORY_BONUS] =
-        CP_Image_Load("Assets/yellowPenalty.png");
+	circleImages[1][CATEGORY_BONUS] =
+		CP_Image_Load("Assets/yellowPenalty.png");
 
-    circleImages[1][CATEGORY_DEBUFF] =
-        CP_Image_Load("Assets/yellowDebuff.png");
+	circleImages[1][CATEGORY_DEBUFF] =
+		CP_Image_Load("Assets/yellowDebuff.png");
 
-    // all red
-    circleImages[2][CATEGORY_NORMAL] =
-        CP_Image_Load("Assets/redNormal.png");
+	// all red
+	circleImages[2][CATEGORY_NORMAL] =
+		CP_Image_Load("Assets/redNormal.png");
 
-    circleImages[2][CATEGORY_PENALTY] =
-        CP_Image_Load("Assets/circlePenalty.png");
+	circleImages[2][CATEGORY_PENALTY] =
+		CP_Image_Load("Assets/circlePenalty.png");
 
-    circleImages[2][CATEGORY_BONUS] =
-        CP_Image_Load("Assets/circlePenalty.png");
+	circleImages[2][CATEGORY_BONUS] =
+		CP_Image_Load("Assets/circlePenalty.png");
 
-    circleImages[2][CATEGORY_DEBUFF] =
-        CP_Image_Load("Assets/redDebuff.png");
+	circleImages[2][CATEGORY_DEBUFF] =
+		CP_Image_Load("Assets/redDebuff.png");
 
-    // load sounds
-    circleSounds[CATEGORY_NORMAL] =
-        CP_Sound_Load("Assets/pointSFX.mp3");
+	// load sounds
+	circleSounds[CATEGORY_NORMAL] =
+		CP_Sound_Load("Assets/pointSFX.mp3");
 
-    circleSounds[CATEGORY_PENALTY] =
-        CP_Sound_Load("Assets/penaltySFX.mp3");
+	circleSounds[CATEGORY_PENALTY] =
+		CP_Sound_Load("Assets/penaltySFX.mp3");
 
-    circleSounds[CATEGORY_BONUS] =
-        CP_Sound_Load("Assets/bonusSFX.mp3");
+	circleSounds[CATEGORY_BONUS] =
+		CP_Sound_Load("Assets/bonusSFX.mp3");
 
-    circleSounds[CATEGORY_DEBUFF] =
-        CP_Sound_Load("Assets/debuffSFX.mp3");
+	circleSounds[CATEGORY_DEBUFF] =
+		CP_Sound_Load("Assets/debuffSFX.mp3");
 
-    CP_System_ShowCursor(0);
-    gameFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
-    CP_Font_Set(gameFont);
-    CP_Settings_ImageMode(CP_POSITION_CENTER);
-    crosshair = CP_Image_Load("Assets/crosshair.bmp");
-    darkCursor = CP_Image_Load("Assets/darkCursor.png");
-    heartIcon = CP_Image_Load("Assets/heartIcon.png");
-    buttonSFX = CP_Sound_Load("Assets/buttonSFX.mp3");
-    finishSFX = CP_Sound_Load("Assets/levelFinishSFX.mp3");
-    levelMusic = CP_Sound_LoadMusic("Assets/levelMusic.wav");
+	CP_System_ShowCursor(0);
+	gameFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
+	CP_Font_Set(gameFont);
+	CP_Settings_ImageMode(CP_POSITION_CENTER);
+	crosshair = CP_Image_Load("Assets/crosshair.bmp");
+	darkCursor = CP_Image_Load("Assets/darkCursor.png");
+	heartIcon = CP_Image_Load("Assets/heartIcon.png");
+	buttonSFX = CP_Sound_Load("Assets/buttonSFX.mp3");
+	finishSFX = CP_Sound_Load("Assets/levelFinishSFX.mp3");
+	levelMusic = CP_Sound_LoadMusic("Assets/levelMusic.wav");
 
-    /* Configure selected mode and level */
-    SetupLevelDifficulty();
+	/* Configure selected mode and level */
+	SetupLevelDifficulty();
 
-    if (selectedLevel == LEVEL_UNLIMITED)
-    {
-        unlimitedStage = 1;
-        targetScore = 200;
-        levelTimeLimit = 60.0f;
-    }
+	if (selectedLevel == LEVEL_UNLIMITED)
+	{
+		unlimitedStage = 1;
+		targetScore = 200;
+		levelTimeLimit = 60.0f;
+	}
 
-    /* Initialize player */
-    player.points = 0;
-    player.hearts = 3;
-    player.timeRemaining = levelTimeLimit;
-    comboCount = 0;
-    comboTimer = 0.0f;
-    pointDrainTimer = 0.0f;
+	/* Initialize player */
+	player.points = 0;
+	player.hearts = 3;
+	player.timeRemaining = levelTimeLimit;
+	comboCount = 0;
+	comboTimer = 0.0f;
+	pointDrainTimer = 0.0f;
 
-    /* Start spawning immediately */
-    spawnTimer = 0.0f;
+	/* Start spawning immediately */
+	spawnTimer = 0.0f;
 
-    for (int i = 0; i < MAX_CIRCLES; i++) {
-        circles[i].isActive = 0;
-    }
+	for (int i = 0; i < MAX_CIRCLES; i++) {
+		circles[i].isActive = 0;
+	}
 
-    for (int i = 0; i < CIRCLE_TYPE_COUNT; i++)
-    {
-        effectTimer[i] = 0.0f;
-    }
+	for (int i = 0; i < CIRCLE_TYPE_COUNT; i++)
+	{
+		effectTimer[i] = 0.0f;
+	}
 
-    CP_Sound_PlayAdvanced(levelMusic, 0.5f, 1.0f, TRUE, CP_SOUND_GROUP_MUSIC);
+	CP_Sound_PlayAdvanced(levelMusic, 0.5f, 1.0f, TRUE, CP_SOUND_GROUP_MUSIC);
 }
 
 
 static void UpdateUnlimitedProgress(void)
 {
-    if (selectedLevel != LEVEL_UNLIMITED)
-    {
-        return;
-    }
+	if (selectedLevel != LEVEL_UNLIMITED)
+	{
+		return;
+	}
 
-    /* Check if player reached the current goal */
-    if (player.points >= targetScore)
-    {
-        /* Advance to the next stage */
-        if (unlimitedStage < 1000000)
-        {
-            unlimitedStage++;
-        }
+	/* Check if player reached the current goal */
+	if (player.points >= targetScore)
+	{
+		/* Advance to the next stage */
+		if (unlimitedStage < 1000000)
+		{
+			unlimitedStage++;
+		}
 
-        /* Give additional time */
-        player.timeRemaining += UNLIMITED_TIME_BONUS;
+		/* Give additional time */
+		player.timeRemaining += UNLIMITED_TIME_BONUS;
 
-        if (player.timeRemaining > UNLIMITED_MAX_TIME)
-        {
-            player.timeRemaining = UNLIMITED_MAX_TIME;
-        }
+		if (player.timeRemaining > UNLIMITED_MAX_TIME)
+		{
+			player.timeRemaining = UNLIMITED_MAX_TIME;
+		}
 
-        /* Increase the next target score */
-        if (targetScore < 100000000)
-        {
-            targetScore += 100;
-        }
+		/* Increase the next target score */
+		if (targetScore < 100000000)
+		{
+			targetScore += 100;
+		}
 
-        /* Increase circle movement speed */
-        if (circleMinSpeed < 350.0f)
-        {
-            circleMinSpeed += 10.0f;
+		/* Increase circle movement speed */
+		if (circleMinSpeed < 350.0f)
+		{
+			circleMinSpeed += 10.0f;
 
-            if (circleMinSpeed > 350.0f)
-                circleMinSpeed = 350.0f;
-        }
+			if (circleMinSpeed > 350.0f)
+				circleMinSpeed = 350.0f;
+		}
 
-        if (circleMaxSpeed < 450.0f)
-        {
-            circleMaxSpeed += 10.0f;
+		if (circleMaxSpeed < 450.0f)
+		{
+			circleMaxSpeed += 10.0f;
 
-            if (circleMaxSpeed > 450.0f)
-                circleMaxSpeed = 450.0f;
-        }
+			if (circleMaxSpeed > 450.0f)
+				circleMaxSpeed = 450.0f;
+		}
 
-        /* Reduce spawn interval */
-        if (spawnInterval > 0.3f)
-        {
-            spawnInterval -= 0.03f;
+		/* Reduce spawn interval */
+		if (spawnInterval > 0.3f)
+		{
+			spawnInterval -= 0.03f;
 
-            if (spawnInterval < 0.3f)
-                spawnInterval = 0.3f;
-        }
+			if (spawnInterval < 0.3f)
+				spawnInterval = 0.3f;
+		}
 
-        /* Apply faster spawning */
-        if (spawnTimer > spawnInterval)
-        {
-            spawnTimer = spawnInterval;
-        }
-    }
+		/* Apply faster spawning */
+		if (spawnTimer > spawnInterval)
+		{
+			spawnTimer = spawnInterval;
+		}
+	}
 }
 
 void Game_Update(void)
 {
-    CP_Graphics_ClearBackground(COL_BG);
+	CP_Graphics_ClearBackground(COL_BG);
 
-    float dt = CP_System_GetDt();
+	float dt = CP_System_GetDt();
 
-    // set mouse coordinates
-    //mouseX = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseX() : CP_System_GetWindowWidth() - CP_Input_GetMouseX();
-    //mouseY = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseY() : CP_System_GetWindowHeight() - CP_Input_GetMouseY();
-    float w = (float)CP_System_GetWindowWidth();
-    float h = (float)CP_System_GetWindowHeight();
-    float cx, cy;
+	// set mouse coordinates
+	//mouseX = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseX() : CP_System_GetWindowWidth() - CP_Input_GetMouseX();
+	//mouseY = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseY() : CP_System_GetWindowHeight() - CP_Input_GetMouseY();
+	float w = (float)CP_System_GetWindowWidth();
+	float h = (float)CP_System_GetWindowHeight();
+	float cx, cy;
 
-    UpdateVirtualCursor(CP_System_GetWindowFocus(), &cx, &cy);
+	UpdateVirtualCursor(CP_System_GetWindowFocus(), &cx, &cy);
 
-    g_cursorX = cx;
-    g_cursorY = cy;
+	g_cursorX = cx;
+	g_cursorY = cy;
 
-    if (IsEffectActive(CIRCLE_INVERTED_MOUSE) && gameStatus == GAME_PLAYING)
-    {
-        mouseX = w - cx;
-        mouseY = h - cy;
-    }
-    else
-    {
-        mouseX = cx;
-        mouseY = cy;
-    }
-    //pause game
-    if (CP_Input_KeyTriggered(KEY_ESCAPE))
-    {
-        if (gameStatus == GAME_PLAYING)
-        {
-            gameStatus = GAME_PAUSED;
-            pauseInSettings = 0;
-        }
-        else if (gameStatus == GAME_PAUSED)
-        {
-            if (pauseInSettings) pauseInSettings = 0;
-            else gameStatus = GAME_PLAYING;
-        }
-    }
-    if (CP_Input_KeyTriggered(KEY_P)) {
-        player.points += 10000;
-    }
+	if (IsEffectActive(CIRCLE_INVERTED_MOUSE) && gameStatus == GAME_PLAYING)
+	{
+		mouseX = w - cx;
+		mouseY = h - cy;
+	}
+	else
+	{
+		mouseX = cx;
+		mouseY = cy;
+	}
+	//pause game
+	if (CP_Input_KeyTriggered(KEY_ESCAPE))
+	{
+		if (gameStatus == GAME_PLAYING)
+		{
+			gameStatus = GAME_PAUSED;
+			pauseInSettings = 0;
+		}
+		else if (gameStatus == GAME_PAUSED)
+		{
+			if (pauseInSettings) pauseInSettings = 0;
+			else gameStatus = GAME_PLAYING;
+		}
+	}
+	if (CP_Input_KeyTriggered(KEY_P)) {
+		player.points += 10000;
+	}
 
-    // count down the intro (only while not paused)
-    int introActive = (introTimer > 0.0f);
-    if (gameStatus == GAME_PLAYING && introActive)
-    {
-        introTimer -= dt;
-        if (introTimer < 0.0f) introTimer = 0.0f;
-    }
+	// count down the intro (only while not paused)
+	int introActive = (introTimer > 0.0f);
+	if (gameStatus == GAME_PLAYING && introActive)
+	{
+		introTimer -= dt;
+		if (introTimer < 0.0f) introTimer = 0.0f;
+	}
 
-    //Game status for freeze
-    if (gameStatus == GAME_PLAYING && !introActive)
-    {
+	//Game status for freeze
+	if (gameStatus == GAME_PLAYING && !introActive)
+	{
 
-        // Update timer
-        player.timeRemaining -= dt;
-        pointDrainTimer += dt;
-        frameTimer += dt;
-        while (pointDrainTimer >= POINT_DRAIN_INTERVAL)
-        {
-            pointDrainTimer -= POINT_DRAIN_INTERVAL;
-            player.points -= POINT_DRAIN_AMOUNT;
-        }
-        if (player.points < 0) player.points = 0;
+		// Update timer
+		player.timeRemaining -= dt;
+		pointDrainTimer += dt;
+		frameTimer += dt;
+		while (pointDrainTimer >= POINT_DRAIN_INTERVAL)
+		{
+			pointDrainTimer -= POINT_DRAIN_INTERVAL;
+			player.points -= POINT_DRAIN_AMOUNT;
+		}
+		if (player.points < 0) player.points = 0;
 
-        //upddate effects
-        UpdateEffects(dt);
-        UpdateCombo(dt);
+		//upddate effects
+		UpdateEffects(dt);
+		UpdateCombo(dt);
 
-        if (player.timeRemaining < 0.0f)
-        {
-            player.timeRemaining = 0.0f;
-        }
+		if (player.timeRemaining < 0.0f)
+		{
+			player.timeRemaining = 0.0f;
+		}
 
-        // Update spawn timer
-        spawnTimer -= dt;
+		// Update spawn timer
+		spawnTimer -= dt;
 
-        if (spawnTimer <= 0.0f)
-        {
-            SpawnCircleWave();
-            spawnTimer = spawnInterval;
-        }
+		if (spawnTimer <= 0.0f)
+		{
+			SpawnCircleWave();
+			spawnTimer = spawnInterval;
+		}
 
-        // Update circle movement and collisions
-        UpdateCircles(dt);
+		// Update circle movement and collisions
+		UpdateCircles(dt);
 
-        if (!IsEffectActive(CIRCLE_COLOURBLIND))
-        {
-            circleColour = 0;
-        };
+		if (!IsEffectActive(CIRCLE_COLOURBLIND))
+		{
+			circleColour = 0;
+		};
 
-        //Mouse click on circle
-        if (CP_Input_MouseClicked())
-        {
-            int clickedIndex = FindClickedCircle(
-                circles,
-                MAX_CIRCLES,
-                mouseX,
-                mouseY
-            );
+		//Mouse click on circle
+		if (CP_Input_MouseClicked())
+		{
+			int clickedIndex = FindClickedCircle(
+				circles,
+				MAX_CIRCLES,
+				mouseX,
+				mouseY
+			);
 
-            if (clickedIndex != -1)
-            {
-                ApplyCircleEffect(&circles[clickedIndex]);
-                CP_Sound_PlayAdvanced(circleSounds[circles[clickedIndex].category], 1.0f, 1.0f, FALSE, CP_SOUND_GROUP_SFX);
+			if (clickedIndex != -1)
+			{
+				ApplyCircleEffect(&circles[clickedIndex]);
+				CP_Sound_PlayAdvanced(circleSounds[circles[clickedIndex].category], 1.0f, 1.0f, FALSE, CP_SOUND_GROUP_SFX);
 
-                circleFrame++;
-                frameTimer = 0.0f;
+				circleFrame++;
+				frameTimer = 0.0f;
 
-                circleFrame = (circleFrame >= frameTotal) ? 0 : circleFrame;
-                CP_Image_DrawSubImage
-                (
-                    circleImages[circleColour][circles[clickedIndex].category],
-                    circles[clickedIndex].positionX,
-                    circles[clickedIndex].positionY,
-                    circles[clickedIndex].radius * 2.0f * 1.2f,
-                    circles[clickedIndex].radius * 2.0f * 1.2f,
-                    (frameTotal - 1) * 500.0f,
-                    0.0f,
-                    frameTotal * 500.0f,
-                    500.0f,
-                    255
-                );
-            }
-            else {
-                if ((player.points - MISS_PENALTY) < 0) {
+				circleFrame = (circleFrame >= frameTotal) ? 0 : circleFrame;
+				CP_Image_DrawSubImage
+				(
+					circleImages[circleColour][circles[clickedIndex].category],
+					circles[clickedIndex].positionX,
+					circles[clickedIndex].positionY,
+					circles[clickedIndex].radius * 2.0f * 1.2f,
+					circles[clickedIndex].radius * 2.0f * 1.2f,
+					(frameTotal - 1) * 500.0f,
+					0.0f,
+					frameTotal * 500.0f,
+					500.0f,
+					255
+				);
+			}
+			else {
+				if ((player.points - MISS_PENALTY) < 0) {
 
-                    player.points = 0;
-                }
-                else {
-                    player.points -= MISS_PENALTY;
-                }
-                CP_Sound_PlayAdvanced(circleSounds[CATEGORY_PENALTY], 1.0f, 1.0f, FALSE, CP_SOUND_GROUP_SFX);
-                comboCount = 0;
-                comboTimer = 0.0f;
-                
-            }
-        }
+					player.points = 0;
+				}
+				else {
+					player.points -= MISS_PENALTY;
+				}
+				CP_Sound_PlayAdvanced(circleSounds[CATEGORY_PENALTY], 1.0f, 1.0f, FALSE, CP_SOUND_GROUP_SFX);
+				comboCount = 0;
+				comboTimer = 0.0f;
+
+			}
+		}
 
 
-        if (selectedLevel == LEVEL_UNLIMITED)
-        {
-            if (player.timeRemaining <= 0.0f)
-            {
-                gameStatus = GAME_LOSE;
-            }
-            else
-            {
-                UpdateUnlimitedProgress();
-            }
-        }
-        else
-        {
-            /* Normal Levels 1 E */
-            int status = CheckStatus(targetScore, &player);
+		if (selectedLevel == LEVEL_UNLIMITED)
+		{
+			if (player.timeRemaining <= 0.0f)
+			{
+				gameStatus = GAME_LOSE;
+			}
+			else
+			{
+				UpdateUnlimitedProgress();
+			}
+		}
+		else
+		{
+			/* Normal Levels 1 E */
+			int status = CheckStatus(targetScore, &player);
 
-            if (status == 1)
-            {
-                gameStatus = GAME_WIN;
+			if (status == 1)
+			{
+				gameStatus = GAME_WIN;
 
-                /* Unlock Unlimited after completing Level 5 */
-                if (selectedLevel == 5)
-                {
-                    unlimitedUnlocked[selectedMode] = 1;
-                }
-            }
-            else if (status == -1)
-            {
-                gameStatus = GAME_LOSE;
-            }
-        }
-    }
+				/* Unlock Unlimited after completing Level 5 */
+				if (selectedLevel == 5)
+				{
+					unlimitedUnlocked[selectedMode] = 1;
+				}
+			}
+			else if (status == -1)
+			{
+				gameStatus = GAME_LOSE;
+			}
+		}
+	}
 
-    //circle gene
-    for (int i = 0; i < MAX_CIRCLES; i++)
-    {
-        if (circles[i].isActive)
-        {
-            CP_Image_DrawSubImage
-            (
-                circleImages[circleColour][circles[i].category],
-                circles[i].positionX,
-                circles[i].positionY,
-                circles[i].radius * 2.0f,
-                circles[i].radius * 2.0f,
-                0 * 500.0f,
-                0.0f,
-                500.0f,
-                500.0f,
-                255
-            );
-        }
-    }
+	//circle gene
+	for (int i = 0; i < MAX_CIRCLES; i++)
+	{
+		if (circles[i].isActive)
+		{
+			CP_Image_DrawSubImage
+			(
+				circleImages[circleColour][circles[i].category],
+				circles[i].positionX,
+				circles[i].positionY,
+				circles[i].radius * 2.0f,
+				circles[i].radius * 2.0f,
+				0 * 500.0f,
+				0.0f,
+				500.0f,
+				500.0f,
+				255
+			);
+		}
+	}
 
-    if (IsEffectActive(CIRCLE_DARKNESS))
-    {
+	if (IsEffectActive(CIRCLE_DARKNESS))
+	{
 
-        CP_Image_Draw(
-            darkCursor, 
-            mouseX, 
-            mouseY, 
-            CP_Image_GetWidth(darkCursor) * 
-            CP_Math_ClampFloat((effectTimerMax[CIRCLE_DARKNESS] / effectTimer[CIRCLE_DARKNESS]), 0.0f, 2.0f),
-            CP_Image_GetHeight(darkCursor) * 
-            CP_Math_ClampFloat((effectTimerMax[CIRCLE_DARKNESS] / effectTimer[CIRCLE_DARKNESS]), 0.0f, 2.0f),
-            255
-        );
-    };
+		CP_Image_Draw(
+			darkCursor,
+			mouseX,
+			mouseY,
+			CP_Image_GetWidth(darkCursor) *
+			CP_Math_ClampFloat((effectTimerMax[CIRCLE_DARKNESS] / effectTimer[CIRCLE_DARKNESS]), 0.0f, 2.0f),
+			CP_Image_GetHeight(darkCursor) *
+			CP_Math_ClampFloat((effectTimerMax[CIRCLE_DARKNESS] / effectTimer[CIRCLE_DARKNESS]), 0.0f, 2.0f),
+			255
+		);
+	};
 
-    // screen for win or lose
-    if (gameStatus == GAME_WIN || gameStatus == GAME_LOSE)
-    {
-        if (playFinish == 0) CP_Sound_Play(finishSFX);
-        playFinish = 1;
-        CP_Sound_StopGroup(CP_SOUND_GROUP_MUSIC);
-        DrawResultScreen();
-    }
+	// screen for win or lose
+	if (gameStatus == GAME_WIN || gameStatus == GAME_LOSE)
+	{
+		if (playFinish == 0) CP_Sound_Play(finishSFX);
+		playFinish = 1;
+		CP_Sound_StopGroup(CP_SOUND_GROUP_MUSIC);
+		DrawResultScreen();
+	}
 
-    if (gameStatus == GAME_PAUSED)
-    {
-        DrawPauseMenu();
-    }
+	if (gameStatus == GAME_PAUSED)
+	{
+		DrawPauseMenu();
+	}
 
-    if (gameStatus == GAME_PLAYING && introTimer > 0.0f)
-    {
-        DrawIntro();
-    }
+	if (gameStatus == GAME_PLAYING && introTimer > 0.0f)
+	{
+		DrawIntro();
+	}
 
-    LockMouse(CP_System_GetWindowFocus());
+	LockMouse(CP_System_GetWindowFocus());
 
-    DrawCursor(
-        crosshair,
-        mouseX,
-        mouseY
-    );
+	DrawCursor(
+		crosshair,
+		mouseX,
+		mouseY
+	);
 
-    if (gameStatus == GAME_PLAYING && introTimer <= 0.0f)
-    {
-        DrawEffectsTimer();
-        DrawEffectsBanner();
-        DrawCombo();
+	if (gameStatus == GAME_PLAYING && introTimer <= 0.0f)
+	{
+		DrawEffectsTimer();
+		DrawEffectsBanner();
+		DrawCombo();
 
-        if (0.0f <= player.timeRemaining && player.timeRemaining <= 5.0f)
-        {
-            char text[32];
-            sprintf_s(text, sizeof(text), "%.2f", ceilf(player.timeRemaining));
-            CP_Settings_TextSize(200.0f);
-            CP_Settings_Fill(COL_RED);
-            CP_Font_DrawText(text, CP_System_GetWindowWidth() / 2.0f, CP_System_GetWindowHeight() / 2.0f);
-        }
-    };
+		if (0.0f <= player.timeRemaining && player.timeRemaining <= 5.0f)
+		{
+			char text[32];
+			sprintf_s(text, sizeof(text), "%.2f", ceilf(player.timeRemaining));
+			CP_Settings_TextSize(200.0f);
+			CP_Settings_Fill(COL_RED);
+			CP_Font_DrawText(text, CP_System_GetWindowWidth() / 2.0f, CP_System_GetWindowHeight() / 2.0f);
+		}
+	};
 
-    // HUD
-    DrawHUD();
+	// HUD
+	DrawHUD();
 }
 
-void Game_Exit(void) 
+void Game_Exit(void)
 {
-    LockMouse(0);
-    CP_Font_Free(gameFont);
-    CP_Image_Free(crosshair);
-    CP_Image_Free(darkCursor);
-    CP_Image_Free(heartIcon);
-    CP_Sound_Free(buttonSFX);
-    CP_Sound_Free(finishSFX);
-    CP_Sound_Free(levelMusic);
+	LockMouse(0);
+	CP_Font_Free(gameFont);
+	CP_Image_Free(crosshair);
+	CP_Image_Free(darkCursor);
+	CP_Image_Free(heartIcon);
+	CP_Sound_Free(buttonSFX);
+	CP_Sound_Free(finishSFX);
+	CP_Sound_Free(levelMusic);
 
-    for (int i = 0; i < 2; i++)
-    {
-        for (int j = 0; j < 4; j++)
-        {
-            CP_Image_Free(circleImages[i][j]);
-        };
-    };
+	for (int i = 0; i < 2; i++)
+	{
+		for (int j = 0; j < 4; j++)
+		{
+			CP_Image_Free(circleImages[i][j]);
+		};
+	};
 
-    for (int i = 0; i < 4; i++)
-    {
-        CP_Sound_Free(circleSounds[i]);
-    };
+	for (int i = 0; i < 4; i++)
+	{
+		CP_Sound_Free(circleSounds[i]);
+	};
 }
