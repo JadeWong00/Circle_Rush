@@ -361,3 +361,24 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Additional submission exclusions
+.svn/
+.git/
+
+# Generated C/C++ build files
+*.tlog
+*.idb
+*.res
+*.exp
+*.lastbuildstate
+*.exe
+*.bin
+
+# Operating system temporary files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Exported submission archive
+CircleRush.zip
