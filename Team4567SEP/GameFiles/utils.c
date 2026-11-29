@@ -13,6 +13,15 @@
 #include "utils.h"
 #include "game.h"
 
+#define CONFIRM_WIDTH          950.0f
+#define CONFIRM_HEIGHT         400.0f
+#define CONFIRM_BUTTON_WIDTH   300.0f
+#define CONFIRM_BUTTON_HEIGHT  100.0f
+#define CONFIRM_BUTTON_OFFSET  200.0f
+#define INSTRUCTION_BUTTON_WIDTH  220.0f
+#define INSTRUCTION_BUTTON_HEIGHT 80.0f
+
+
 CP_Sound menuMusic = NULL;
 
 int IsAreaClicked(float area_center_x, float area_center_y, float area_width, float area_height, float click_x, float click_y)
@@ -218,4 +227,111 @@ void UpdateMenuCursor(void)
 	int focused = CP_System_GetWindowFocus();
 	LockMouse(focused);
 	UpdateVirtualCursor(focused, &g_cursorX, &g_cursorY);
+}
+
+ConfirmationResult DrawConfirmation(const char* message)
+{
+	float w = (float)CP_System_GetWindowWidth();
+	float h = (float)CP_System_GetWindowHeight();
+
+	float centerX = w / 2.0f;
+	float centerY = h / 2.0f;
+
+	int yesHover, noHover;
+
+	CP_Settings_RectMode(CP_POSITION_CENTER);
+
+	// Darken the background
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 180));
+	CP_Graphics_DrawRect(centerX, centerY, w, h);
+
+	// Confirmation window
+	CP_Settings_Stroke(COL_GREEN);
+	CP_Settings_StrokeWeight(4.0f);
+	CP_Settings_Fill(COL_BG);
+
+	CP_Graphics_DrawRect(
+		centerX, centerY,
+		CONFIRM_WIDTH, CONFIRM_HEIGHT
+	);
+
+	// Confirmation title
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(COL_WHITE);
+	CP_Settings_TextAlignment(
+		CP_TEXT_ALIGN_H_CENTER,
+		CP_TEXT_ALIGN_V_MIDDLE
+	);
+
+	CP_Settings_TextSize(70.0f);
+	CP_Font_DrawText(
+		"ARE YOU SURE?",
+		centerX, centerY - 120.0f
+	);
+
+	// Custom text
+	CP_Settings_TextSize(45.0f);
+	CP_Font_DrawText(
+		message,
+		centerX, centerY - 45.0f
+	);
+
+	// YES
+	yesHover = DrawButton(
+		centerX - CONFIRM_BUTTON_OFFSET,
+		centerY + 100.0f,
+		CONFIRM_BUTTON_WIDTH,
+		CONFIRM_BUTTON_HEIGHT,
+		"YES",
+		COL_RED
+	);
+
+	// NO
+	noHover = DrawButton(
+		centerX + CONFIRM_BUTTON_OFFSET,
+		centerY + 100.0f,
+		CONFIRM_BUTTON_WIDTH,
+		CONFIRM_BUTTON_HEIGHT,
+		"NO",
+		COL_GREEN
+	);
+
+	// Check player's selection
+	if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
+	{
+		if (yesHover)
+			return CONFIRM_YES;
+
+		if (noHover)
+			return CONFIRM_NO;
+	}
+
+	return CONFIRM_WAITING;
+}
+
+int DrawHowToPlay(CP_Image instructions)
+{
+	float w = (float)CP_System_GetWindowWidth();
+	float h = (float)CP_System_GetWindowHeight();
+
+	CP_Settings_ImageMode(CP_POSITION_CORNER);
+
+	CP_Image_Draw(
+		instructions,
+		0.0f, 0.0f,
+		w, h,
+		255
+	);
+
+	int doneHover = DrawButton(
+		w / 2.0f, h - 95.0f,
+		INSTRUCTION_BUTTON_WIDTH,
+		INSTRUCTION_BUTTON_HEIGHT,
+		"GOT IT",
+		COL_GREEN
+	);
+
+	return CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT)
+		&& doneHover;
 }

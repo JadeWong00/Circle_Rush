@@ -74,6 +74,7 @@ static int   comboCount = 0;
 static float comboTimer = 0.0f;
 static float frameTimer = 0.0f;
 
+
 static float multiplier = 1.0f;
 
 float circleVelX[MAX_CIRCLES];
@@ -88,6 +89,7 @@ static int circleFrame = 0;
 static int frameTotal = 3;
 static int circleColour = 0;
 static int pauseInSettings = 0;
+static int menuConfirmation = 0;
 
 CP_Image crosshair;
 CP_Image circleImages[CRICLE_IMAGE_ROW][CIRCLE_CATEGORY_COUNT];
@@ -938,37 +940,96 @@ static void DrawPauseMenu(void)
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 	CP_Settings_NoStroke();
 	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 255));
-	CP_Graphics_DrawRect(centerX, centerY,
+
+	CP_Graphics_DrawRect(
+		centerX, centerY,
 		(float)CP_System_GetWindowWidth(),
-		(float)CP_System_GetWindowHeight());
+		(float)CP_System_GetWindowHeight()
+	);
 
 	CP_Font_Set(gameFont);
-	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
+	CP_Settings_TextAlignment(
+		CP_TEXT_ALIGN_H_CENTER,
+		CP_TEXT_ALIGN_V_MIDDLE
+	);
 	CP_Settings_TextSize(120.0f);
 	CP_Settings_Fill(COL_WHITE);
 
+	// Pause settings menu
 	if (pauseInSettings)
 	{
-		CP_Font_DrawText("SETTINGS", centerX, centerY - 250.0f);
+		CP_Font_DrawText(
+			"SETTINGS", centerX, centerY - 250.0f
+		);
 
 		SettingsDrawSlider(centerX, centerY - 20.0f);
 
-		int backHover = DrawButton(centerX, centerY + 160.0f, buttonWidth, buttonHeight, "BACK", COL_RED);
+		int backHover = DrawButton(
+			centerX, centerY + 160.0f,
+			buttonWidth, buttonHeight,
+			"BACK", COL_RED
+		);
 
-		if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT) && backHover)
+		if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT)
+			&& backHover)
 		{
 			CP_Sound_Play(buttonSFX);
 			pauseInSettings = 0;
 		}
+
 		return;
 	}
 
-	CP_Font_DrawText("PAUSED", centerX, centerY - 150.0f);
+	// Pause menu
+	CP_Font_DrawText(
+		"PAUSED", centerX, centerY - 150.0f
+	);
 
-	int resumeHover = DrawButton(centerX, centerY + 20.0f, buttonWidth, buttonHeight, "RESUME", COL_GREEN);
-	int settingsHover = DrawButton(centerX, centerY + 140.0f, buttonWidth, buttonHeight, "SETTINGS", COL_YELLOW);
-	int menuHover = DrawButton(centerX, centerY + 260.0f, buttonWidth, buttonHeight, "RETURN TO MAIN MENU", COL_RED);
+	int resumeHover = DrawButton(
+		centerX, centerY + 20.0f,
+		buttonWidth, buttonHeight,
+		"RESUME", COL_GREEN
+	);
 
+	int settingsHover = DrawButton(
+		centerX, centerY + 140.0f,
+		buttonWidth, buttonHeight,
+		"SETTINGS", COL_YELLOW
+	);
+
+	int menuHover = DrawButton(
+		centerX, centerY + 260.0f,
+		buttonWidth, buttonHeight,
+		"RETURN TO MAIN MENU", COL_RED
+	);
+
+	// Confirmation window
+	if (menuConfirmation)
+	{
+		ConfirmationResult result =
+			DrawConfirmation("Return to main menu?");
+
+		if (result == CONFIRM_YES)
+		{
+			menuConfirmation = 0;
+			CP_Sound_Play(buttonSFX);
+
+			CP_Engine_SetNextGameState(
+				Main_Menu_Init,
+				Main_Menu_Update,
+				Main_Menu_Exit
+			);
+		}
+		else if (result == CONFIRM_NO)
+		{
+			CP_Sound_Play(buttonSFX);
+			menuConfirmation = 0;
+		}
+
+		return;
+	}
+
+	// Handle pause menu input
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
 	{
 		if (resumeHover)
@@ -984,7 +1045,7 @@ static void DrawPauseMenu(void)
 		else if (menuHover)
 		{
 			CP_Sound_Play(buttonSFX);
-			CP_Engine_SetNextGameState(Main_Menu_Init, Main_Menu_Update, Main_Menu_Exit);
+			menuConfirmation = 1;
 		}
 	}
 }
@@ -1057,6 +1118,7 @@ void Game_Init(void)
 	gameStatus = GAME_PLAYING;
 	introTimer = INTRO_DURATION;
 	pauseInSettings = 0;
+	menuConfirmation = 0;
 
 	ResetVirtualCursor();
 
