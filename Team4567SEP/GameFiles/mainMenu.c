@@ -31,8 +31,9 @@ static int exitConfirmation = 0;
 static CP_Image howTo;
 
 CP_Font myFont;
-CP_Image cursorDefault;
+CP_Image cursorDefault, howTo;
 CP_Sound buttonSFX;
+int howToActive = 0;
 
 // -----------------------------------------------------------------------
 
@@ -41,6 +42,7 @@ void Main_Menu_Init(void)
 	exitConfirmation = 0;
 	myFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
 	cursorDefault = CP_Image_Load("Assets/curDefault.bmp");
+	howTo = CP_Image_Load("Assets/instructions.png");
 	buttonSFX = CP_Sound_Load("Assets/buttonSFX.mp3");
     howToActive = 0;
     howTo = CP_Image_Load("Assets/instructions.png");
@@ -53,6 +55,8 @@ void Main_Menu_Init(void)
 		menuMusic = CP_Sound_LoadMusic("Assets/menuMusic.wav");
 		CP_Sound_PlayAdvanced(menuMusic, 0.2f, 1.0f, TRUE, CP_SOUND_GROUP_MUSIC);
 	};
+
+	howToActive = 0;
 }
 
 void Main_Menu_Update(void)

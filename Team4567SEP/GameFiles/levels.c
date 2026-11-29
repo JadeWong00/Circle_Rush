@@ -50,9 +50,7 @@ void Mode_Selection_Init(void)
 
 	/* Load custom cursor */
 	levelCursor = CP_Image_Load("Assets/curDefault.bmp");
-	howTo = CP_Image_Load("Assets/instructions.png");
 	CP_Settings_ImageMode(CP_POSITION_CORNER);
-	howToActive = 0;
 }
 
 void Mode_Selection_Update(void)
@@ -145,11 +143,6 @@ void Mode_Selection_Update(void)
 			CP_Sound_Play(buttonSFX);
 			CP_Engine_SetNextGameState(Main_Menu_Init, Main_Menu_Update, Main_Menu_Exit);
 		}
-		else if (howtoHover)
-		{
-			CP_Sound_Play(buttonSFX);
-			howToActive = 1;
-		}
 		else
 		{
 			if (aimHover || rushHover || trickHover)
@@ -172,7 +165,6 @@ void Mode_Selection_Exit(void)
 	CP_Sound_Free(buttonSFX);
 
 	CP_Image_Free(levelCursor);
-	CP_Image_Free(howTo);
 }
 
 /* LEVEL SELECTION */
