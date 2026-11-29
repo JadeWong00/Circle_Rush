@@ -29,7 +29,7 @@ static int currentLogo;
 static void Logo_Init(void)
 {
 	logo = CP_Image_Load("Assets/DigiPen_Singapore_WEB_WHITE.png");
-	teamLogo = CP_Image_Load("Assets/TeamLogo.png");
+	teamLogo = CP_Image_Load("Assets/Logo.png");
 
 	logoFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
 
