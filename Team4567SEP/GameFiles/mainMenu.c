@@ -1,8 +1,9 @@
     //---------------------------------------------------------
     // file:	mainMenu.c
-    // author:	Team 4567
-    // email:	na
-    //
+    // author:	Team 4567 - Qun Xiu Wong, Giselle Si Yan Phoon,  Vannessa Edwin, Aung Myo Thant
+
+
+    // email:	qunxiu.wong@digipen.edu	, g.phoon@digipen.edu	, v.edwin@digipen.edu, aung.m@digipen.edu	
     // brief:	Main menu with the game title and Play / Exit buttons.
     //
     // Copyright © 2026 DigiPen, All rights reserved.

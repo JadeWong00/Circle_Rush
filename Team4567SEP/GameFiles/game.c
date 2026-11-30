@@ -1,9 +1,11 @@
 //---------------------------------------------------------
 // file:	game.c
-// author:	Team 4567
-// email:	na
+// author:	Team 4567 - Qun Xiu Wong, Giselle Si Yan Phoon,  Vannessa Edwin, Aung Myo Thant
+
+
+// email:	qunxiu.wong@digipen.edu	, g.phoon@digipen.edu	, v.edwin@digipen.edu, aung.m@digipen.edu	
 //
-// brief:	na
+// brief:	Functions for gameplay: Circle generation, collision, Update points and score, pause menu, Circle Effects, 
 //
 // Copyright © 2026 DigiPen, All rights reserved.
 //---------------------------------------------------------
@@ -18,6 +20,8 @@
 #include "mainMenu.h"
 #include "settings.h"
 
+
+//Variables & Macro
 Player player;
 CP_Font gameFont;
 CP_Image crosshair, darkCursor, heartIcon;
@@ -114,6 +118,7 @@ static const CircleType debuffTypes[] = {
 	CIRCLE_COLOURBLIND
 };
 
+//Combo system
 static float GetComboMultiplier(void)
 {
 	float m = 1.0f + (comboCount / COMBO_STEP) * COMBO_MULT_STEP;
@@ -170,8 +175,7 @@ static void UpdateEffects(float dt)
 	}
 }
 
-//not finished yet (buffs + debuffs req)
-
+//Circle Effects
 static void ApplyCircleEffect(CircleTarget* circle)
 {
 	if (circle->category == CATEGORY_DEBUFF)
@@ -242,6 +246,7 @@ static void ApplyCircleEffect(CircleTarget* circle)
 	}
 }
 
+//Player Status Update
 static int CheckStatus(int target, const Player* player)
 {
 	// no hearts so lose
@@ -265,6 +270,7 @@ static int CheckStatus(int target, const Player* player)
 	return 0;
 }
 
+//Circle Generation Functions
 static CircleType RandomCircleType(const CircleType types[], size_t count)
 {
 	return types[(size_t)rand() % count];
@@ -282,7 +288,6 @@ static int FindFreeCircleSlot(void)
 
 	return -1;
 }
-
 
 static int SpawnCircle(CircleCategory category)
 {
@@ -358,7 +363,6 @@ static int SpawnCircle(CircleCategory category)
 	return i;
 }
 
-
 static void TrySpawnCircle(CircleCategory category, int chancePercent)
 {
 	if (rand() % 100 < chancePercent)
@@ -384,6 +388,8 @@ static void SpawnCircleWave(void)
 	}
 }
 
+
+//Level Difficulity
 static void SetupLevelDifficulty(void)
 {
 	int level = selectedLevel;
@@ -460,6 +466,7 @@ static void SetupLevelDifficulty(void)
 	}
 }
 
+//Circle Movements and Shrinking Features
 static void UpdateCircles(float dt)
 {
 	float windowWidth = (float)CP_System_GetWindowWidth();
@@ -601,6 +608,7 @@ static void UpdateCircles(float dt)
 	}
 }
 
+//HUD BAR Function
 static void DrawHUD(void)
 {
 	char text[64];
@@ -680,6 +688,7 @@ static void DrawHUD(void)
 	CP_Font_DrawText(text, spacing * 5.5f, y);
 }
 
+//Draw Combo Display
 static void DrawCombo(void)
 {
 	if (comboCount < 2) return;
@@ -708,6 +717,7 @@ static void DrawCombo(void)
 	CP_Graphics_DrawRect(rx - barW / 2.0f, y + 70.0f, barW, 8.0f);
 }
 
+//Circle Effects
 static const char* GetEffectName(CircleType type)
 {
 	switch (type)
@@ -808,6 +818,7 @@ static void DrawEffectsBanner(void)
 	};
 }
 
+//Results Screen
 static void DrawResultScreen(void)
 {
 	float centerX = CP_System_GetWindowWidth() / 2.0f;
@@ -917,6 +928,7 @@ static void DrawResultScreen(void)
 	}
 }
 
+//Pause Menu Screen
 static void DrawPauseMenu(void)
 {
 	float centerX = CP_System_GetWindowWidth() / 2.0f;
@@ -1070,6 +1082,7 @@ static void DrawPauseMenu(void)
 	}
 }
 
+//Intro Screen
 static void DrawIntro(void)
 {
 	char text[96];
@@ -1238,7 +1251,7 @@ void Game_Init(void)
 	CP_Sound_PlayAdvanced(levelMusic, 0.5f, 1.0f, TRUE, CP_SOUND_GROUP_MUSIC);
 }
 
-
+//Unlimited Levels
 static void UpdateUnlimitedProgress(void)
 {
 	if (selectedLevel != LEVEL_UNLIMITED)
@@ -1308,10 +1321,7 @@ void Game_Update(void)
 	CP_Graphics_ClearBackground(COL_BG);
 
 	float dt = CP_System_GetDt();
-
-	// set mouse coordinates
-	//mouseX = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseX() : CP_System_GetWindowWidth() - CP_Input_GetMouseX();
-	//mouseY = (!IsEffectActive(CIRCLE_INVERTED_MOUSE) || gameStatus != GAME_PLAYING) ? CP_Input_GetMouseY() : CP_System_GetWindowHeight() - CP_Input_GetMouseY();
+//mouse
 	float w = (float)CP_System_GetWindowWidth();
 	float h = (float)CP_System_GetWindowHeight();
 	float cx, cy;
@@ -1565,12 +1575,12 @@ void Game_Update(void)
 
 void Game_Exit(void)
 {
+	//resource freeing
 	LockMouse(0);
 	CP_Font_Free(gameFont);
 	CP_Image_Free(crosshair);
 	CP_Image_Free(darkCursor);
 	CP_Image_Free(heartIcon);
-	//CP_Sound_Free(buttonSFX);
 	CP_Sound_Free(finishSFX);
 	CP_Sound_Free(levelMusic);
 
