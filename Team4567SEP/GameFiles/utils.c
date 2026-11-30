@@ -301,6 +301,7 @@ ConfirmationResult DrawConfirmation(const char* message)
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
 	{
 		if (yesHover)
+			
 			return CONFIRM_YES;
 
 		if (noHover)

@@ -30,6 +30,7 @@ static CP_Image teamLogo;
 static CP_Font creditsFont;
 static CP_Image creditsCursor;
 static float creditsY;
+static CP_Sound buttonSFX;
 
 /* Helper function to draw centred text */
 static void DrawCreditText(
@@ -49,6 +50,7 @@ static void DrawCreditText(
 /* Initialize Credits screen */
 void Credits_Init(void)
 {
+	buttonSFX = CP_Sound_Load("Assets/buttonSFX.mp3");
 	digiPenLogo = CP_Image_Load("Assets/DigiPen_Singapore_WEB_WHITE.png");
 	creditsFont = CP_Font_Load("Assets/TT Lakes Neue Trial Compressed DemiBold.ttf");
 	teamLogo = CP_Image_Load("Assets/Logo.png");
@@ -176,6 +178,7 @@ void Credits_Update(void)
 	/* Back to Main Menu */
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT) && backHover)
 	{
+		CP_Sound_Play(buttonSFX);
 		CP_Engine_SetNextGameState(Main_Menu_Init, Main_Menu_Update, Main_Menu_Exit);
 	}
 }

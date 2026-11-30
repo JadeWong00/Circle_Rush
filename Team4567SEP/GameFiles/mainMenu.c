@@ -17,11 +17,10 @@
     #include "settings.h"
 
     // --- BUTTON LAYOUT ---
-    #define BUTTON_WIDTH 320.0f
-    #define BUTTON_HEIGHT 110.0f
-    #define BUTTON_GAP 60.0f
-    #define HOWTO_WIDTH  330.0f
-    #define HOWTO_HEIGHT 80.0f
+#define BUTTON_WIDTH 320.0f
+#define BUTTON_HEIGHT 110.0f
+#define BUTTON_GAP 60.0f
+#define BUTTON_ROW_GAP 30.0f
 
 
     #define GAME_TITLE "CIRCLE RUSH" 
@@ -66,14 +65,27 @@
         float mouse_y = g_cursorY;
 
         float center_x = w / 2.0f;
-        float play_x = center_x;
+
+        float columnOffset = (BUTTON_WIDTH + BUTTON_GAP) / 2.0f;
+        float rowOffset = BUTTON_HEIGHT + BUTTON_ROW_GAP;
+
+        float left_x = center_x - columnOffset;
+        float right_x = center_x + columnOffset;
+
+        float play_x = left_x;
         float play_y = 350.0f;
-        float sens_x = center_x;
-        float sens_y = 490.0f;
-        float credits_x = center_x;
-        float credits_y = 630.0f;
+
+        float howto_x = right_x;
+        float howto_y = play_y;
+
+        float sens_x = left_x;
+        float sens_y = play_y + rowOffset;
+
+        float credits_x = right_x;
+        float credits_y = sens_y;
+
         float exit_x = center_x;
-        float exit_y = 770.0f;
+        float exit_y = sens_y + rowOffset;
 
         int play_hover;
         int settings_hover;
@@ -115,6 +127,11 @@
             "PLAY", COL_GREEN
         );
 
+        howtoHover = DrawButton(
+            howto_x, howto_y, BUTTON_WIDTH, BUTTON_HEIGHT,
+            "HOW TO PLAY", COL_GREEN
+        );
+
         settings_hover = DrawButton(
             sens_x, sens_y, BUTTON_WIDTH, BUTTON_HEIGHT,
             "SETTINGS", COL_GREEN
@@ -128,13 +145,6 @@
         exit_hover = DrawButton(
             exit_x, exit_y, BUTTON_WIDTH, BUTTON_HEIGHT,
             "EXIT", COL_RED
-        );
-
-        // HOW TO PLAY 
-        howtoHover = DrawButton(
-            w - 200.0f, h - 95.0f,
-            HOWTO_WIDTH, HOWTO_HEIGHT,
-            "HOW TO PLAY", COL_GREEN
         );
 
         //CONFIRMATION WINDOW
@@ -152,6 +162,12 @@
                     CP_Sound_StopGroup(CP_SOUND_GROUP_MUSIC);
                     CP_Sound_Free(menuMusic);
                     menuMusic = NULL;
+                }
+
+                if (buttonSFX != NULL)
+                {
+                    CP_Sound_Free(buttonSFX);
+                    buttonSFX = NULL;
                 }
 
                 CP_Engine_Terminate();
@@ -219,7 +235,6 @@
         LockMouse(0);
 
         CP_Font_Free(myFont);
-        CP_Sound_Free(buttonSFX);
         CP_Image_Free(cursorDefault);
         CP_Image_Free(howTo);
     }

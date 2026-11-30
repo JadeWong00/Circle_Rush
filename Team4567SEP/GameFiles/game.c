@@ -1549,7 +1549,7 @@ void Game_Exit(void)
 	CP_Image_Free(crosshair);
 	CP_Image_Free(darkCursor);
 	CP_Image_Free(heartIcon);
-	CP_Sound_Free(buttonSFX);
+	//CP_Sound_Free(buttonSFX);
 	CP_Sound_Free(finishSFX);
 	CP_Sound_Free(levelMusic);
 

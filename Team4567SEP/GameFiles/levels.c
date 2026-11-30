@@ -142,7 +142,7 @@ void Mode_Selection_Update(void)
 void Mode_Selection_Exit(void)
 {
 	CP_Font_Free(levelFont);
-	CP_Sound_Free(buttonSFX);
+	//CP_Sound_Free(buttonSFX);
 
 	CP_Image_Free(levelCursor);
 }
@@ -279,5 +279,5 @@ void Level_Selection_Exit(void)
 	LockMouse(0);
 	CP_Font_Free(levelFont);
 	CP_Image_Free(levelCursor);
-	CP_Sound_Free(buttonSFX);
+	//CP_Sound_Free(buttonSFX);
 }

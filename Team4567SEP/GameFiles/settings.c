@@ -157,5 +157,5 @@ void Settings_Exit(void)
 {
 	CP_Font_Free(settingsFont);
 	CP_Image_Free(settingsCursor);
-	CP_Sound_Free(settingsSFX);
+	//CP_Sound_Free(settingsSFX);
 }
