@@ -116,7 +116,7 @@ int FindClickedCircle(CircleTarget circleArray[], int arraySize, float mouseX, f
 }
 
 void DrawCursor(CP_Image cursor, float mouse_x, float mouse_y) {
-	 CP_Image_Draw(cursor, mouse_x, mouse_y, CP_Image_GetWidth(cursor), CP_Image_GetHeight(cursor), 255);
+	 CP_Image_Draw(cursor, mouse_x, mouse_y, (float)CP_Image_GetWidth(cursor), (float)CP_Image_GetHeight(cursor), 255);
  }
 
 void LockMouse(int enabled)
