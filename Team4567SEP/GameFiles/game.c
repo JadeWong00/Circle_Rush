@@ -32,10 +32,10 @@ float spawnTimer;
 #define CRICLE_IMAGE_ROW 3
 
 #define SPAWN_CHANCE_NORMAL        100  // Normal circle
-#define SPAWN_CHANCE_EXTRA_NORMAL   30  // another chance for yellow to spawn (so not only 1 yellow)
+#define SPAWN_CHANCE_EXTRA_NORMAL   50  // another chance for yellow to spawn (so not only 1 yellow)
 #define SPAWN_CHANCE_PENALTY        20 //penalty
-#define SPAWN_CHANCE_BONUS          15  // AIM and RUSH only
-#define SPAWN_CHANCE_DEBUFF         15  // TRICK only
+#define SPAWN_CHANCE_BONUS          30  // AIM and RUSH only
+#define SPAWN_CHANCE_DEBUFF         30  // TRICK only
 
 
 #define POINT_DRAIN_INTERVAL 1.0f  
@@ -90,6 +90,7 @@ static int frameTotal = 3;
 static int circleColour = 0;
 static int pauseInSettings = 0;
 static int menuConfirmation = 0;
+static int levelConfrimation = 0;
 
 CP_Image crosshair;
 CP_Image circleImages[CRICLE_IMAGE_ROW][CIRCLE_CATEGORY_COUNT];
@@ -104,9 +105,7 @@ static const CircleType penaltyTypes[] = {
 };
 
 static const CircleType bonusTypes[] = {
-	//CIRCLE_TIME_BUFF,
 	CIRCLE_DOUBLE_POINTS
-	//CIRCLE_EXTRA_HEART
 };
 
 static const CircleType debuffTypes[] = {
@@ -193,17 +192,6 @@ static void ApplyCircleEffect(CircleTarget* circle)
 		player.points += (int)(circle->pointValue * multiplier);
 		break;
 	}
-
-	case CIRCLE_TIME_BUFF:
-		player.timeRemaining += timeChanger;
-		break;
-
-	case CIRCLE_EXTRA_HEART:
-		if (player.hearts < 5)
-		{
-			player.hearts++;
-		}
-		break;
 
 	case CIRCLE_LOSE_POINTS:
 		StartEffect(circle->type);
@@ -998,9 +986,14 @@ static void DrawPauseMenu(void)
 	);
 
 	int menuHover = DrawButton(
-		centerX, centerY + 260.0f,
+		centerX, centerY + 380.0f,
 		buttonWidth, buttonHeight,
 		"RETURN TO MAIN MENU", COL_RED
+	);
+	int levelHover = DrawButton(
+		centerX, centerY + 260.0f,
+		buttonWidth, buttonHeight,
+		"RETURN TO LEVELS", COL_RED
 	);
 
 	// Confirmation window
@@ -1028,6 +1021,29 @@ static void DrawPauseMenu(void)
 
 		return;
 	}
+	else if (levelConfrimation) {
+		ConfirmationResult result =
+			DrawConfirmation("Return to levels?");
+
+		if (result == CONFIRM_YES)
+		{
+			levelConfrimation = 0;
+			CP_Sound_Play(buttonSFX);
+
+			CP_Engine_SetNextGameState(
+				Level_Selection_Init,
+				Level_Selection_Update,
+				Level_Selection_Exit
+			);
+		}
+		else if (result == CONFIRM_NO)
+		{
+			CP_Sound_Play(buttonSFX);
+			levelConfrimation = 0;
+		}
+
+		return;
+	}
 
 	// Handle pause menu input
 	if (CP_Input_MouseTriggered(MOUSE_BUTTON_LEFT))
@@ -1046,6 +1062,10 @@ static void DrawPauseMenu(void)
 		{
 			CP_Sound_Play(buttonSFX);
 			menuConfirmation = 1;
+		}
+		else if (levelHover) {
+			CP_Sound_Play(buttonSFX);
+			levelConfrimation = 1;
 		}
 	}
 }
@@ -1119,6 +1139,7 @@ void Game_Init(void)
 	introTimer = INTRO_DURATION;
 	pauseInSettings = 0;
 	menuConfirmation = 0;
+	levelConfrimation = 0;
 
 	ResetVirtualCursor();
 
