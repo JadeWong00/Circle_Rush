@@ -28,10 +28,9 @@
 GameMode selectedMode = MODE_AIM;
 int selectedLevel = 1;
 int unlimitedUnlocked[3] = { 0, 0, 0 };
-
 /* Screen font */
 static CP_Font levelFont;
-
+//static CP_Sound menuMusic = NULL;
 /* Custom cursor and instructions menu */
 static CP_Image levelCursor;
 
@@ -155,7 +154,13 @@ void Level_Selection_Init(void)
 
 	/* Hide Windows cursor */
 	CP_System_ShowCursor(0);
-
+	if (menuMusic == NULL)
+	{
+		menuMusic = CP_Sound_LoadMusic("Assets/menuMusic.wav");
+		CP_Sound_PlayAdvanced(
+			menuMusic, 0.2f, 1.0f, TRUE, CP_SOUND_GROUP_MUSIC
+		);
+	}
 	/* Load custom cursor */
 	levelCursor = CP_Image_Load("Assets/curDefault.bmp");
 	CP_Settings_ImageMode(CP_POSITION_CORNER);
